@@ -4,18 +4,13 @@
 import StatBandDefault from "@helvane/ui/blocks/stat-band/examples/default";
 import { useState } from "react";
 
-type Theme = "light" | "dark";
-
 export default function StatBandDefaultQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [run, setRun] = useState(0);
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-8">
-        <h1 className="title-4">Stat Band</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-end gap-3 px-6 py-8">
         <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setRun(run + 1)}>Replay count</Toggle>
         </div>
       </div>
@@ -29,7 +24,7 @@ export default function StatBandDefaultQA() {
         <div aria-hidden className="h-dvh" />
         <StatBandDefault key={`below-${run}`} label="Below the fold" />
       </div>
-    </main>
+    </div>
   );
 }
 

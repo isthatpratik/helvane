@@ -3,7 +3,14 @@
 
 @source "../../../packages/ui/src";
 
-@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+/* `dark:` follows the nearest theme scope. A light stage inside a dark page stays light,
+   and a dark stage inside a light page is dark. One level of nesting is enough for the site. */
+@custom-variant dark {
+  &:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *):not(:where(.light, .light *, [data-theme="light"], [data-theme="light"] *)),
+  &:where(:is(.light, [data-theme="light"]) :is(.dark, [data-theme="dark"]), :is(.light, [data-theme="light"]) :is(.dark, [data-theme="dark"]) *) {
+    @slot;
+  }
+}
 
 html {
   background: var(--hv-color-bg);
@@ -57,4 +64,14 @@ body {
       animation-range: cover calc(20% + var(--i) * (30% / var(--n))) cover calc(24% + var(--i) * (30% / var(--n)));
     }
   }
+}
+
+/* Hero arc light: softer on paper than on ink, so the headline keeps its contrast. */
+:root,
+[data-theme="light"] {
+  --hv-hero-glow: color-mix(in oklab, var(--hv-color-accent) 45%, var(--hv-color-bg));
+}
+.dark,
+[data-theme="dark"] {
+  --hv-hero-glow: var(--hv-color-accent);
 }

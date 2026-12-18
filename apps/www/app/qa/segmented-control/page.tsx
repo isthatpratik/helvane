@@ -5,19 +5,12 @@ import SegmentedControlDefault from "@helvane/ui/components/segmented-control/ex
 import { SegmentedControl } from "@helvane/ui/components/segmented-control";
 import { useState } from "react";
 
-type Theme = "light" | "dark";
-
 export default function SegmentedControlQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [view, setView] = useState("board");
   const [env, setEnv] = useState("preview");
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-3xl items-center justify-between px-6 pt-8">
-        <h1 className="title-4">Segmented Control</h1>
-        <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
-      </div>
+    <div data-slot="demo" className="pt-8">
       <div className="grid grid-cols-[minmax(0,1fr)] place-items-center px-6 py-10">
         <SegmentedControlDefault />
       </div>
@@ -78,18 +71,7 @@ export default function SegmentedControlQA() {
           </form>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 
-function Toggle({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="caption-4 rounded-control border border-border bg-surface px-3 py-2 text-fg-muted transition-[color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96]"
-    >
-      {children}
-    </button>
-  );
-}

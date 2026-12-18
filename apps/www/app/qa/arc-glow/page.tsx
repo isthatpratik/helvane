@@ -5,22 +5,17 @@ import ArcGlowDefault from "@helvane/ui/motion/arc-glow/examples/default";
 import { ArcGlow, type ArcGlowQuality } from "@helvane/ui/motion/arc-glow";
 import { useState } from "react";
 
-type Theme = "light" | "dark";
-
 const QUALITIES: ArcGlowQuality[] = ["medium", "high", "low"];
 
 export default function ArcGlowQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [paused, setPaused] = useState(false);
   const [q, setQ] = useState(0);
   const quality = QUALITIES[q % QUALITIES.length] ?? "medium";
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 pt-8">
-        <h1 className="title-4">Arc Glow</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-end gap-3 px-6 pt-8">
         <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setPaused(!paused)}>{paused ? "Paused" : "Playing"}</Toggle>
           <Toggle onClick={() => setQ(q + 1)}>Quality: {quality}</Toggle>
         </div>
@@ -48,7 +43,7 @@ export default function ArcGlowQA() {
           <p className="label-mono w-full text-fg-subtle">Speed 3 · intensity 0.5</p>
         </ArcGlow>
       </section>
-    </main>
+    </div>
   );
 }
 

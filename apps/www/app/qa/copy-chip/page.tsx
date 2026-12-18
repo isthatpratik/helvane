@@ -3,10 +3,7 @@
 import CopyChipDefault from "@helvane/ui/motion/copy-chip/examples/default";
 import { useEffect, useState } from "react";
 
-type Theme = "light" | "dark";
-
 export default function CopyChipQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [size, setSize] = useState<"sm" | "md">("md");
   const [failCopy, setFailCopy] = useState(false);
 
@@ -22,11 +19,9 @@ export default function CopyChipQA() {
   }, [failCopy]);
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-6 pt-8">
-        <h1 className="title-4">Copy Chip</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-end gap-3 px-6 pt-8">
         <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setSize(size === "md" ? "sm" : "md")}>Size {size}</Toggle>
           <Toggle onClick={() => setFailCopy(!failCopy)}>{failCopy ? "Clipboard blocked" : "Clipboard works"}</Toggle>
         </div>
@@ -34,7 +29,7 @@ export default function CopyChipQA() {
       <div className="grid min-h-[70dvh] grid-cols-[minmax(0,1fr)] place-items-center px-6 py-10">
         <CopyChipDefault size={size} />
       </div>
-    </main>
+    </div>
   );
 }
 

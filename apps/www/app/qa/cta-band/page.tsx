@@ -4,19 +4,14 @@
 import CtaBandDefault from "@helvane/ui/blocks/cta-band/examples/default";
 import { useState } from "react";
 
-type Theme = "light" | "dark";
-
 export default function CtaBandDefaultQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [pattern, setPattern] = useState<"grid" | "dots">("grid");
   const [align, setAlign] = useState<"center" | "start">("center");
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-8">
-        <h1 className="title-4">CTA Band</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-end gap-3 px-6 py-8">
         <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setPattern(pattern === "grid" ? "dots" : "grid")}>{pattern === "grid" ? "Grid" : "Dots"}</Toggle>
           <Toggle onClick={() => setAlign(align === "center" ? "start" : "center")}>{align === "center" ? "Centred" : "Start"}</Toggle>
         </div>
@@ -24,7 +19,7 @@ export default function CtaBandDefaultQA() {
       <div className="mx-auto max-w-6xl px-6 pb-32">
         <CtaBandDefault pattern={pattern} align={align} />
       </div>
-    </main>
+    </div>
   );
 }
 

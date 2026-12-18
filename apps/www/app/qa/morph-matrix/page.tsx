@@ -5,12 +5,9 @@ import MorphMatrixDefault from "@helvane/ui/motion/morph-matrix/examples/default
 import { MorphMatrix, type MorphShapeName } from "@helvane/ui/motion/morph-matrix";
 import { useEffect, useState } from "react";
 
-type Theme = "light" | "dark";
-
 const ORDER: MorphShapeName[] = ["bar", "pill", "circle", "panel"];
 
 export default function MorphMatrixQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [autoPlay, setAutoPlay] = useState(false);
   const [step, setStep] = useState(0);
 
@@ -23,11 +20,9 @@ export default function MorphMatrixQA() {
   const shape = ORDER[step % ORDER.length] ?? "bar";
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-6 pt-8">
-        <h1 className="title-4">Morph Matrix</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-end gap-3 px-6 pt-8">
         <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setAutoPlay(!autoPlay)}>{autoPlay ? "Autoplay on" : "Autoplay off"}</Toggle>
           <Toggle onClick={() => setStep(step + 1)}>Next shape</Toggle>
         </div>
@@ -42,7 +37,7 @@ export default function MorphMatrixQA() {
         <MorphMatrix shape={{ width: 0.5, height: 0.5, radius: 0 }} size={11} label="Custom square" />
         <p className="label-mono text-fg-subtle">{shape}</p>
       </section>
-    </main>
+    </div>
   );
 }
 

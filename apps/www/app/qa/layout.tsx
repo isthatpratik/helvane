@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { QaBar } from "./qa-bar";
+import { IndexRuler } from "./index-ruler";
 
 export default function QaLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <QaBar />
+      <IndexRuler />
       <div id="main">{children}</div>
     </>
   );

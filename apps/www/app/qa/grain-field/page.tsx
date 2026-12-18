@@ -4,22 +4,18 @@ import type { GrainFieldQuality } from "@helvane/ui/motion/grain-field";
 import GrainFieldPanel from "@helvane/ui/motion/grain-field/examples/default";
 import { useState } from "react";
 
-type Theme = "light" | "dark";
 const QUALITIES: GrainFieldQuality[] = ["low", "medium", "high"];
 
 export default function GrainFieldQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [quality, setQuality] = useState<GrainFieldQuality>("medium");
   const [paused, setPaused] = useState(false);
   const [seed, setSeed] = useState(1);
   const [speed, setSpeed] = useState(1);
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-6 pt-8">
-        <h1 className="title-4">Grain Field</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-end gap-3 px-6 pt-8">
         <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setPaused(!paused)}>{paused ? "Paused" : "Running"}</Toggle>
           <Toggle onClick={() => setSpeed(speed === 1 ? 4 : 1)}>{speed === 1 ? "Speed 1×" : "Speed 4×"}</Toggle>
           <Toggle onClick={() => setSeed(seed + 1)}>Seed {seed}</Toggle>
@@ -29,7 +25,7 @@ export default function GrainFieldQA() {
       <div className="grid min-h-[70dvh] grid-cols-[minmax(0,1fr)] place-items-center px-6 py-10">
         <GrainFieldPanel field={{ quality, paused, seed, speed }} />
       </div>
-    </main>
+    </div>
   );
 }
 

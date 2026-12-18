@@ -30,7 +30,7 @@ docs/                     Execution plan and per-component specs
 6. **Performance:** animate `transform` and `opacity`. Pause effects off-screen and in hidden tabs. Do not set React state in a frame loop. Bundle budget: under 5 KB gzipped per core component, under 15 KB per effect.
 7. **Realistic demo content.** No lorem ipsum.
 8. **Original work.** Reference sites show patterns and a quality bar. Do not copy another library's code, names or exact look.
-9. Each new component ships with: the component file, `examples/default.tsx`, a QA page at `apps/www/app/qa/<name>/page.tsx`, a link on the home page, an export in `packages/ui/package.json`, and a spec in `docs/components/<name>.md`.
+9. Each new component ships with: the component file, `examples/default.tsx`, a QA page at `apps/www/app/qa/<name>/page.tsx` with its `layout.tsx` (see DESIGN.md section 4), an entry in `apps/www/app/catalog.ts`, a link on the home page, an export in `packages/ui/package.json`, and a spec in `docs/components/<name>.md`.
 
 ## Rules for changes
 
