@@ -44,13 +44,13 @@ export default function DitherWaveQA() {
               setPreset(i);
               setReplayKey(replayKey + 1);
             }}
-            className="caption-4 rounded-md border border-border px-3 py-2 text-fg-muted transition-colors duration-300 ease-standard hover:text-fg aria-selected:bg-surface aria-selected:text-fg"
+            className="caption-4 rounded-md border border-border px-3 py-2 text-fg-muted transition-[color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96] aria-selected:bg-surface aria-selected:text-fg"
           >
             {p.name}
           </button>
         ))}
       </div>
-      <div className="grid min-h-[70dvh] place-items-center px-6 py-10">
+      <div className="grid min-h-[70dvh] grid-cols-[minmax(0,1fr)] place-items-center px-6 py-10">
         <DitherWaveCards autoPlay={autoPlay} replayKey={replayKey} wave={current?.wave} />
       </div>
     </main>
@@ -62,7 +62,7 @@ function Toggle({ onClick, children }: { onClick: () => void; children: React.Re
     <button
       type="button"
       onClick={onClick}
-      className="caption-4 rounded-md border border-border bg-surface px-3 py-2 text-fg-muted transition-colors duration-300 ease-standard hover:text-fg"
+      className="caption-4 rounded-md border border-border bg-surface px-3 py-2 text-fg-muted transition-[color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96]"
     >
       {children}
     </button>

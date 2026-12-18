@@ -1,25 +1,18 @@
 "use client";
 
 import { cn, EASE_STANDARD } from "@helvane/core";
-import {
-  CaretLeftIcon,
-  CaretRightIcon,
-  GitBranchIcon,
-  GitMergeIcon,
-  GitPullRequestIcon,
-  UsersIcon,
-} from "@phosphor-icons/react";
+import { ChevronLeft, ChevronRight, CircleCheck, GitBranch, GitCommitHorizontal, Users } from "runeicons-react";
 import {
   MotionConfig,
   motion,
   type PanInfo,
   type TargetAndTransition,
   useInView,
-  useReducedMotion,
 } from "motion/react";
 import {
   type FocusEvent,
   type KeyboardEvent,
+  memo,
   type ReactNode,
   useCallback,
   useEffect,
@@ -161,7 +154,7 @@ export function IssueStack({
   const rootRef = useRef<HTMLDivElement>(null);
   const inView = useInView(rootRef);
   const pageVisible = usePageVisible();
-  const reducedMotion = useReducedMotion() ?? false;
+  const reducedMotion = usePrefersReducedMotion();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -355,7 +348,8 @@ const TONE: Record<IssueTone, string> = {
   info: "bg-tone-info-fill text-tone-info-fg",
 };
 
-function IssueCard({ issue }: { issue: Issue }) {
+/** Memoised: hover, focus and drag change the stack's state, not the card's content. */
+const IssueCard = memo(function IssueCard({ issue }: { issue: Issue }) {
   const { icon, tone = "neutral", source, time, title, summary, priority = "medium", users, diff, agent } = issue;
 
   return (
@@ -383,16 +377,19 @@ function IssueCard({ issue }: { issue: Issue }) {
       </footer>
     </article>
   );
-}
+});
 
-const SOURCE_ICON = { pr: GitPullRequestIcon, merged: GitMergeIcon, branch: GitBranchIcon } as const;
+/** Rune Icons has no pull-request or merge glyph: an open PR shows a commit, a merged one a completed check. */
+const SOURCE_ICON = { pr: GitCommitHorizontal, merged: CircleCheck, branch: GitBranch } as const;
 const SOURCE_NAME = { pr: "Pull request", merged: "Merged pull request", branch: "Branch" } as const;
 
 function SourceRef({ source }: { source: IssueSource }) {
   const Icon = SOURCE_ICON[source.type];
   return (
     <span className="flex min-w-0 items-center gap-1 text-fg-muted" title={`${SOURCE_NAME[source.type]} ${source.label}`}>
-      <Icon aria-hidden className={cn("size-3.5 shrink-0", source.type === "merged" && "text-tone-accent-fg")} />
+      <span aria-hidden className={cn("inline-flex shrink-0", source.type === "merged" && "text-tone-accent-fg")}>
+        <Icon size={14} />
+      </span>
       <span className="caption-5 truncate font-mono">{source.label}</span>
     </span>
   );
@@ -434,7 +431,9 @@ const full = new Intl.NumberFormat("en");
 function AffectedUsers({ count }: { count: number }) {
   return (
     <span title={`Affects ${full.format(count)} users`} className="caption-4 flex shrink-0 items-center gap-1 text-fg-muted">
-      <UsersIcon aria-hidden className="size-3.5" />
+      <span aria-hidden className="inline-flex">
+        <Users size={14} />
+      </span>
       <span className="tabular-nums">{compact.format(count)}</span>
     </span>
   );
@@ -506,7 +505,9 @@ function Controls({
   return (
     <div className="mt-3 flex items-center gap-2">
       <StepButton label="Previous issue" onClick={onPrev}>
-        <CaretLeftIcon aria-hidden className="size-3.5" />
+        <span aria-hidden className="inline-flex">
+          <ChevronLeft size={14} />
+        </span>
       </StepButton>
 
       <div aria-hidden className="flex h-0.5 flex-1 gap-1">
@@ -529,7 +530,9 @@ function Controls({
       </div>
 
       <StepButton label="Next issue" onClick={onNext}>
-        <CaretRightIcon aria-hidden className="size-3.5" />
+        <span aria-hidden className="inline-flex">
+          <ChevronRight size={14} />
+        </span>
       </StepButton>
     </div>
   );
@@ -583,6 +586,19 @@ function useStackIndex({ count, index, defaultIndex }: { count: number; index?: 
 }
 
 /** False while the browser tab is hidden. */
+/** Starts false on the server and on the first client render, so hydration matches. */
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return reduced;
+}
+
 function usePageVisible() {
   const [visible, setVisible] = useState(true);
   useEffect(() => {

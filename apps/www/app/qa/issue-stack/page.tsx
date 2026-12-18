@@ -18,7 +18,7 @@ export default function IssueStackQA() {
           <Toggle onClick={() => setAutoPlay(!autoPlay)}>{autoPlay ? "Autoplay on" : "Autoplay off"}</Toggle>
         </div>
       </div>
-      <div className="grid min-h-[70dvh] place-items-center px-6">
+      <div className="grid min-h-[70dvh] grid-cols-[minmax(0,1fr)] place-items-center px-6">
         <IssueStackDefault autoPlay={autoPlay} />
       </div>
     </main>
@@ -30,7 +30,7 @@ function Toggle({ onClick, children }: { onClick: () => void; children: React.Re
     <button
       type="button"
       onClick={onClick}
-      className="caption-4 rounded-md border border-border bg-surface px-3 py-2 text-fg-muted transition-colors duration-300 ease-standard hover:text-fg"
+      className="caption-4 rounded-md border border-border bg-surface px-3 py-2 text-fg-muted transition-[color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96]"
     >
       {children}
     </button>

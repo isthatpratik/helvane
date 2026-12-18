@@ -603,17 +603,20 @@ export function DitherWave({
       b.style.clipPath = `ellipse(${rx}px ${ry}px at ${bx}px ${by}px)`;
       a.style.clipPath = `path(evenodd,"M0 0H${w}V${h}H0Z M${bx - rx} ${by} a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z")`;
     }
-    // only the face that's showing can be focused or read
-    b.toggleAttribute("inert", !done);
-    a.toggleAttribute("inert", done);
-    if (done) {
-      b.removeAttribute("aria-hidden");
-      a.setAttribute("aria-hidden", "true");
-    } else {
-      a.removeAttribute("aria-hidden");
-      b.setAttribute("aria-hidden", "true");
+    // only the face that's showing can be focused or read; touch the DOM only when the phase changes
+    const phase = done ? "revealed" : active ? "playing" : "pressed";
+    if (hostRef.current?.getAttribute("data-state") !== phase) {
+      b.toggleAttribute("inert", !done);
+      a.toggleAttribute("inert", done);
+      if (done) {
+        b.removeAttribute("aria-hidden");
+        a.setAttribute("aria-hidden", "true");
+      } else {
+        a.removeAttribute("aria-hidden");
+        b.setAttribute("aria-hidden", "true");
+      }
+      hostRef.current?.setAttribute("data-state", phase);
     }
-    hostRef.current?.setAttribute("data-state", done ? "revealed" : active ? "playing" : "pressed");
 
     // the old content is pulled down and split as it is pressed; the new content rises in as the front reaches it
     const pull = smooth(lt / 180);

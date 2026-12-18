@@ -1,6 +1,6 @@
 "use client";
 
-import { GlobeIcon, LightningIcon, ShieldCheckIcon } from "@phosphor-icons/react";
+import { Globe, ShieldCheck, Zap } from "runeicons-react";
 import { type ReactNode, type Ref, useCallback, useEffect, useRef } from "react";
 import { DITHER_WAVE_COLORS, DitherWave, type DitherWaveHandle, type DitherWaveProps } from "../dither-wave";
 
@@ -66,7 +66,9 @@ export function AuditCard({ className, ...p }: CardProps) {
       className={`${card} h-[356px] ${className ?? ""}`}
       reveal={
         <div className={face}>
-          <ShieldCheckIcon data-dw weight="fill" className="mx-auto size-[46px] text-tone-success-fg" aria-hidden />
+          <span data-dw aria-hidden className="mx-auto inline-flex text-tone-success-fg">
+            <ShieldCheck size={46} />
+          </span>
           <div className="text-center">
             <div data-dw className="mt-2.5 text-[13.5px] text-fg-muted">
               Score · example.com
@@ -85,7 +87,9 @@ export function AuditCard({ className, ...p }: CardProps) {
       }
     >
       <div className={face}>
-        <GlobeIcon data-dw className="mx-auto size-[30px]" aria-hidden />
+        <span data-dw aria-hidden className="mx-auto inline-flex">
+          <Globe size={30} />
+        </span>
         <div className="text-center">
           <div data-dw className="mt-2.5 text-[13.5px] text-fg-muted">
             Site audit · example.com
@@ -172,7 +176,9 @@ export function AskCard({ className, ...p }: CardProps) {
       reveal={
         <div className={row}>
           <span data-dw className={tile}>
-            <LightningIcon weight="fill" className="size-5 text-tone-success-fg" aria-hidden />
+            <span aria-hidden className="inline-flex text-tone-success-fg">
+              <Zap size={20} />
+            </span>
           </span>
           <div className="min-w-0 flex-1">
             <b data-dw className="block text-[14.5px] font-semibold">
@@ -190,7 +196,9 @@ export function AskCard({ className, ...p }: CardProps) {
     >
       <div className={row}>
         <span data-dw className={tile}>
-          <LightningIcon className="size-5" aria-hidden />
+          <span aria-hidden className="inline-flex">
+            <Zap size={20} />
+          </span>
         </span>
         <div className="min-w-0 flex-1">
           <b data-dw className="block text-[14.5px] font-semibold">
@@ -227,6 +235,20 @@ export default function DitherWaveCards({ autoPlay = true, replayKey = 0, wave }
   const a = useRef<DitherWaveHandle>(null);
   const b = useRef<DitherWaveHandle>(null);
   const c = useRef<DitherWaveHandle>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  // Starts true so the first play is not held back before the observer reports.
+  const onScreen = useRef(true);
+
+  // Skip autoplay rounds while the board is off-screen, so three canvases do not draw for nobody.
+  useEffect(() => {
+    const el = boardRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen.current = entry?.isIntersecting ?? true;
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const replay = useCallback(() => {
     const all = [a, b, c].map((r) => r.current).filter((h): h is DitherWaveHandle => h != null);
@@ -243,12 +265,14 @@ export default function DitherWaveCards({ autoPlay = true, replayKey = 0, wave }
   useEffect(() => {
     if (!autoPlay || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     replay();
-    const id = window.setInterval(replay, CYCLE);
+    const id = window.setInterval(() => {
+      if (onScreen.current) replay();
+    }, CYCLE);
     return () => window.clearInterval(id);
   }, [autoPlay, replay]);
 
   return (
-    <div className="grid w-full max-w-[716px] items-start gap-4 sm:grid-cols-[300px_400px] sm:justify-center">
+    <div ref={boardRef} className="grid w-full max-w-[716px] items-start gap-4 sm:grid-cols-[300px_400px] sm:justify-center">
       <AuditCard ref={a} startDelay={STARTS[0]} {...wave} />
       <div className="grid gap-4">
         <ReportCard ref={b} startDelay={STARTS[1]} {...wave} />
