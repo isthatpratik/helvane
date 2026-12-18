@@ -65,7 +65,7 @@ function Picker({
           role="tab"
           aria-selected={i === selected}
           onClick={() => onSelect(i)}
-          className="caption-4 rounded-md border border-border px-3 py-2 font-mono text-fg-muted transition-colors duration-300 ease-standard hover:text-fg aria-selected:bg-surface aria-selected:text-fg"
+          className="caption-4 rounded-md border border-border px-3 py-2 font-mono text-fg-muted transition-[color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96] aria-selected:bg-surface aria-selected:text-fg"
         >
           {option}
         </button>
@@ -79,7 +79,7 @@ function Toggle({ onClick, children }: { onClick: () => void; children: React.Re
     <button
       type="button"
       onClick={onClick}
-      className="caption-4 rounded-md border border-border bg-surface px-3 py-2 text-fg-muted transition-colors duration-300 ease-standard hover:text-fg"
+      className="caption-4 rounded-md border border-border bg-surface px-3 py-2 text-fg-muted transition-[color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96]"
     >
       {children}
     </button>

@@ -7,7 +7,7 @@ import { findItem } from "../catalog";
 import { Mark } from "../site-nav";
 
 const link =
-  "caption-4 inline-flex items-center gap-1.5 rounded-full px-3 py-2 pointer-coarse:py-3.5 text-fg-muted transition-colors duration-200 ease-standard hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "caption-4 inline-flex items-center gap-1.5 rounded-full px-3 py-2 pointer-coarse:py-3.5 text-fg-muted transition-[color,background-color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** The bar above every QA page: back to the index, and the previous and next component. */
 export function QaBar() {

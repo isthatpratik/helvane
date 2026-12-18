@@ -80,7 +80,7 @@ export function SiteNav() {
             <a
               key={link.href}
               href={link.href}
-              className="caption-4 rounded-full px-3 py-2 pointer-coarse:py-3.5 text-fg-muted transition-colors duration-200 ease-standard hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="caption-4 rounded-full px-3 py-2 pointer-coarse:py-3.5 text-fg-muted transition-[color,background-color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {link.label}
             </a>
@@ -88,7 +88,7 @@ export function SiteNav() {
         </div>
         <a
           href={REPO_URL}
-          className="caption-4 rounded-full px-3 py-2 pointer-coarse:py-3.5 text-fg-muted transition-colors duration-200 ease-standard hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="caption-4 rounded-full px-3 py-2 pointer-coarse:py-3.5 text-fg-muted transition-[color,background-color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           GitHub
         </a>

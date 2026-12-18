@@ -24,12 +24,13 @@ import { CATALOG, CATEGORIES, type CategoryId, REPO_URL } from "./catalog";
 import { SiteNav } from "./site-nav";
 
 /** Live previews on the home page. Blocks are shown in place (hero, footer) or linked. */
-const PREVIEWS: Partial<Record<string, { node: ReactNode; wide?: boolean }>> = {
+/** `grows`: the demo adds rows as it plays, so its tile reserves the final height up front. */
+const PREVIEWS: Partial<Record<string, { node: ReactNode; wide?: boolean; grows?: boolean }>> = {
   "issue-stack": { node: <IssueStackDefault autoPlay={false} /> },
   "approval-gate": { node: <ApprovalGateDefault /> },
   "phase-ticker": { node: <PhaseTickerDefault />, wide: true },
-  "tool-call-ledger": { node: <ToolCallLedgerDefault /> },
-  "reasoning-trace": { node: <ReasoningTraceDefault /> },
+  "tool-call-ledger": { node: <ToolCallLedgerDefault />, grows: true },
+  "reasoning-trace": { node: <ReasoningTraceDefault />, grows: true },
   "dither-wave": { node: <DitherWaveCards />, wide: true },
   "scramble-label": { node: <ScrambleLabelDefault trigger="hover" /> },
   "rolling-counter": { node: <RollingCounterDefault /> },
@@ -251,7 +252,7 @@ function Category({ id, name, summary }: { id: CategoryId; name: string; summary
           const preview = PREVIEWS[item.slug];
           return (
             <li key={item.slug} className={`reveal min-w-0 ${preview?.wide ? "md:col-span-2" : ""}`}>
-              <Tile slug={item.slug} name={item.name} summary={item.summary} inPage={IN_PAGE[item.slug]}>
+              <Tile slug={item.slug} name={item.name} summary={item.summary} inPage={IN_PAGE[item.slug]} grows={preview?.grows}>
                 {preview?.node}
               </Tile>
             </li>
@@ -267,18 +268,24 @@ function Tile({
   name,
   summary,
   inPage,
+  grows,
   children,
 }: {
   slug: string;
   name: string;
   summary: string;
   inPage?: { href: string; label: string };
+  grows?: boolean;
   children?: ReactNode;
 }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface">
       {children && (
-        <div className="grid min-h-72 flex-1 grid-cols-[minmax(0,1fr)] place-items-center overflow-hidden border-border border-b bg-bg p-6 sm:p-8 [&>*]:max-w-full">
+        <div
+          className={`grid flex-1 grid-cols-[minmax(0,1fr)] overflow-hidden border-border border-b bg-bg p-6 sm:p-8 [&>*]:max-w-full ${
+            grows ? "min-h-112 items-start justify-items-center" : "min-h-72 place-items-center"
+          }`}
+        >
           {children}
         </div>
       )}
