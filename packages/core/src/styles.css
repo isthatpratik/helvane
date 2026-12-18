@@ -1,7 +1,9 @@
 /*
- * Helvane design tokens — Calm style (placeholder values).
- * These are starting points until the M1 design-language pass in Figma
- * replaces them. Components only ever reference the semantic layer below.
+ * Helvane design tokens — Calm style, theme pass 1 (2026-12-18).
+ * Warm paper and ink neutrals, one lime accent, hairline rules and a halftone dot motif.
+ * Values are hex (sRGB). They were built in OKLCH (neutral hue 80, accent hue 128) and every
+ * text pair was measured: body text ≥ 4.5:1 and the accent ≥ 3:1 as a shape, in both themes.
+ * Figma owns these values from milestone M1. Components only reference the semantic layer.
  */
 
 /* ── Semantic colour tokens ─────────────────────────────────────────── */
@@ -9,67 +11,94 @@
 :root {
   color-scheme: light;
 
-  --hv-color-bg: #f5f5f4;
-  --hv-color-surface: #ffffff;
-  --hv-color-surface-raised: #fafafa;
-  --hv-color-border: rgb(0 0 0 / 0.08);
-  --hv-color-border-strong: rgb(0 0 0 / 0.14);
+  /* Paper: a warm off-white page with lighter cards on it. */
+  --hv-color-bg: #fbf9f5;
+  --hv-color-surface: #fffefc;
+  --hv-color-surface-raised: #f6f3ee;
+  --hv-color-border: rgb(23 22 19 / 0.09);
+  --hv-color-border-strong: rgb(23 22 19 / 0.16);
 
-  --hv-color-fg: #161616;
-  --hv-color-fg-muted: #5f5f5f;
-  --hv-color-fg-subtle: #8f8f8f;
-  --hv-color-fg-faint: rgb(0 0 0 / 0.12);
+  --hv-color-fg: #171613;
+  --hv-color-fg-muted: #5d5a57;
+  --hv-color-fg-subtle: #706e6b;
+  --hv-color-fg-faint: rgb(23 22 19 / 0.12);
 
-  --hv-color-ring: #4f6bed;
+  /* One accent. `accent` is the fill and the focus ring, `accent-fg` is accent text on a surface,
+     `on-accent` is text on an accent fill. */
+  --hv-color-accent: #6e9e00;
+  --hv-color-accent-fg: #4d7002;
+  --hv-color-on-accent: #171613;
+  --hv-color-ring: #6e9e00;
 
   /* Tones: a quiet tinted fill plus a readable foreground. */
-  --hv-tone-neutral-fill: rgb(0 0 0 / 0.05);
-  --hv-tone-neutral-fg: #4a4a4a;
-  --hv-tone-accent-fill: rgb(79 107 237 / 0.1);
-  --hv-tone-accent-fg: #3a55d6;
-  --hv-tone-success-fill: rgb(22 163 74 / 0.1);
-  --hv-tone-success-fg: #15803d;
-  --hv-tone-warning-fill: rgb(217 119 6 / 0.12);
-  --hv-tone-warning-fg: #b45309;
-  --hv-tone-danger-fill: rgb(220 38 38 / 0.1);
-  --hv-tone-danger-fg: #d1361f;
-  --hv-tone-info-fill: rgb(8 145 178 / 0.1);
-  --hv-tone-info-fg: #0e7490;
+  --hv-tone-neutral-fill: rgb(23 22 19 / 0.05);
+  --hv-tone-neutral-fg: #4f4d49;
+  --hv-tone-accent-fill: rgb(110 158 0 / 0.12);
+  --hv-tone-accent-fg: #4d7002;
+  --hv-tone-success-fill: rgb(6 125 77 / 0.1);
+  --hv-tone-success-fg: #067d4d;
+  --hv-tone-warning-fill: rgb(162 96 0 / 0.12);
+  --hv-tone-warning-fg: #a26000;
+  --hv-tone-danger-fill: rgb(194 40 35 / 0.1);
+  --hv-tone-danger-fg: #c22823;
+  --hv-tone-info-fill: rgb(0 114 159 / 0.1);
+  --hv-tone-info-fg: #00729f;
 
-  --hv-shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.16);
+  --hv-shadow-card: 0 1px 2px rgb(23 22 19 / 0.04), 0 12px 32px -16px rgb(23 22 19 / 0.14);
+  --hv-shadow-float: 0 2px 6px rgb(23 22 19 / 0.06), 0 20px 48px -20px rgb(23 22 19 / 0.22);
+
+  /* Categorical chart colours: 6 hues, each ≥ 3:1 on surface, min ΔE2000 22.8 between any two. */
+  --hv-chart-1: #699700;
+  --hv-chart-2: #0f74c5;
+  --hv-chart-3: #8059bb;
+  --hv-chart-4: #c38400;
+  --hv-chart-5: #00948e;
+  --hv-chart-6: #c34e54;
 }
 
 .dark,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --hv-color-bg: #181818;
-  --hv-color-surface: #1f1f1f;
-  --hv-color-surface-raised: #272727;
-  --hv-color-border: rgb(255 255 255 / 0.08);
-  --hv-color-border-strong: rgb(255 255 255 / 0.14);
+  /* Ink: near-black, warm, with surfaces stepping up in lightness for elevation. */
+  --hv-color-bg: #0d0c0a;
+  --hv-color-surface: #161512;
+  --hv-color-surface-raised: #201e1b;
+  --hv-color-border: rgb(241 240 237 / 0.08);
+  --hv-color-border-strong: rgb(241 240 237 / 0.15);
 
-  --hv-color-fg: #f2f2f2;
-  --hv-color-fg-muted: #a3a3a3;
-  --hv-color-fg-subtle: #737373;
-  --hv-color-fg-faint: rgb(255 255 255 / 0.14);
+  --hv-color-fg: #f1f0ed;
+  --hv-color-fg-muted: #adaaa7;
+  --hv-color-fg-subtle: #82807c;
+  --hv-color-fg-faint: rgb(241 240 237 / 0.13);
 
-  --hv-color-ring: #7b93ff;
+  --hv-color-accent: #b9f55d;
+  --hv-color-accent-fg: #b7ec69;
+  --hv-color-on-accent: #121909;
+  --hv-color-ring: #b9f55d;
 
-  --hv-tone-neutral-fill: rgb(255 255 255 / 0.07);
-  --hv-tone-neutral-fg: #c4c4c4;
-  --hv-tone-accent-fill: rgb(123 147 255 / 0.14);
-  --hv-tone-accent-fg: #93a7ff;
-  --hv-tone-success-fill: rgb(74 222 128 / 0.12);
-  --hv-tone-success-fg: #6ee7a0;
-  --hv-tone-warning-fill: rgb(251 191 36 / 0.12);
-  --hv-tone-warning-fg: #f5c35b;
-  --hv-tone-danger-fill: rgb(248 113 113 / 0.14);
-  --hv-tone-danger-fg: #ff8a73;
-  --hv-tone-info-fill: rgb(34 211 238 / 0.12);
-  --hv-tone-info-fg: #6fd8ec;
+  --hv-tone-neutral-fill: rgb(241 240 237 / 0.07);
+  --hv-tone-neutral-fg: #c0bdb9;
+  --hv-tone-accent-fill: rgb(185 245 93 / 0.12);
+  --hv-tone-accent-fg: #b7ec69;
+  --hv-tone-success-fill: rgb(108 215 157 / 0.12);
+  --hv-tone-success-fg: #6cd79d;
+  --hv-tone-warning-fill: rgb(249 186 95 / 0.12);
+  --hv-tone-warning-fg: #f9ba5f;
+  --hv-tone-danger-fill: rgb(249 120 106 / 0.13);
+  --hv-tone-danger-fg: #f9786a;
+  --hv-tone-info-fill: rgb(107 195 244 / 0.12);
+  --hv-tone-info-fg: #6bc3f4;
 
-  --hv-shadow-card: 0 0 0 1px rgb(0 0 0 / 0.2), 0 16px 40px -20px rgb(0 0 0 / 0.7);
+  --hv-shadow-card: 0 0 0 1px rgb(0 0 0 / 0.3), 0 16px 40px -20px rgb(0 0 0 / 0.8);
+  --hv-shadow-float: 0 0 0 1px rgb(0 0 0 / 0.4), 0 24px 56px -24px rgb(0 0 0 / 0.9);
+
+  --hv-chart-1: #b5ed60;
+  --hv-chart-2: #59aaf8;
+  --hv-chart-3: #b28fef;
+  --hv-chart-4: #f9b64f;
+  --hv-chart-5: #00d2ca;
+  --hv-chart-6: #ef7e80;
 }
 
 /* ── Map tokens to Tailwind utilities (bg-surface, text-fg-muted, …) ── */
@@ -87,6 +116,9 @@
   --color-fg-muted: var(--hv-color-fg-muted);
   --color-fg-subtle: var(--hv-color-fg-subtle);
   --color-fg-faint: var(--hv-color-fg-faint);
+  --color-accent: var(--hv-color-accent);
+  --color-accent-fg: var(--hv-color-accent-fg);
+  --color-on-accent: var(--hv-color-on-accent);
   --color-ring: var(--hv-color-ring);
 
   --color-tone-neutral-fill: var(--hv-tone-neutral-fill);
@@ -102,7 +134,22 @@
   --color-tone-info-fill: var(--hv-tone-info-fill);
   --color-tone-info-fg: var(--hv-tone-info-fg);
 
+  --color-chart-1: var(--hv-chart-1);
+  --color-chart-2: var(--hv-chart-2);
+  --color-chart-3: var(--hv-chart-3);
+  --color-chart-4: var(--hv-chart-4);
+  --color-chart-5: var(--hv-chart-5);
+  --color-chart-6: var(--hv-chart-6);
+
   --shadow-card: var(--hv-shadow-card);
+  --shadow-float: var(--hv-shadow-float);
+
+  /* Radius roles: an element inside another gets a smaller radius (outer = inner + padding). */
+  --radius-inner: 4px; /* tags, badges, menu items, small tiles */
+  --radius-control: 8px; /* buttons, inputs, chips */
+  --radius-container: 12px; /* small cards, popovers, panels */
+  --radius-card: 16px; /* cards */
+  --radius-overlay: 20px; /* dialogs, sheets, showpiece cards */
 
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -127,10 +174,48 @@
 
 /* ── Named text styles (one definition each, used everywhere) ───────── */
 
+/* Display: light weight, tight tracking. Hierarchy comes from tone, not weight. */
+@utility display-1 {
+  font-size: 3.5rem;
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+@utility display-2 {
+  font-size: 2.5rem;
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@utility display-3 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility title-3 {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
 @utility title-4 {
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
   font-weight: 500;
+}
+
+@utility body-5 {
+  font-size: var(--text-base);
+  line-height: 1.6;
+  font-weight: 400;
 }
 
 @utility body-6 {
@@ -149,4 +234,30 @@
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
   font-weight: 400;
+}
+
+/* Small uppercase mono label for data and status, e.g. "LIVE" or "STEP 2/4". */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── Motifs: halftone dots and hairline grids ───────────────────────── */
+
+/* A quiet halftone field. Set the cell size with --hv-dots-size (default 8px). */
+@utility bg-dots {
+  background-image: radial-gradient(var(--hv-color-fg-faint) 1px, transparent 1.25px);
+  background-size: var(--hv-dots-size, 8px) var(--hv-dots-size, 8px);
+}
+
+/* Hairline grid, like a cutting mat. Set the cell size with --hv-grid-size (default 32px). */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--hv-color-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hv-color-border) 1px, transparent 1px);
+  background-size: var(--hv-grid-size, 32px) var(--hv-grid-size, 32px);
 }
