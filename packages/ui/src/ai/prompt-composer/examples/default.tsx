@@ -1,83 +1,73 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type PromptAttachment, PromptComposer, type PromptComposerProps, type PromptComposerStatus } from "../prompt-composer";
+import { Sparkles } from "runeicons-react";
+import { type PromptAttachment, PromptComposer, type PromptComposerProps, type PromptComposerStatus, type PromptOption } from "../prompt-composer";
+import { DeepMark, KnotworkMark, LoomdeskMark, PostboxMark, RelayMark, SwiftMark, TasklaneMark } from "./marks";
 
-export const models = [
-  { value: "auto", label: "Auto" },
-  { value: "vane-swift", label: "Vane Swift" },
-  { value: "vane-deep", label: "Vane Deep" },
+/** Invented models. The marks are mock glyphs; their colours are demo data from the chart tokens. */
+export const models: PromptOption[] = [
+  { value: "auto", label: "Auto", description: "Picks the best model for each task", icon: <Sparkles size={16} /> },
+  { value: "vane-swift", label: "Vane Swift", description: "Quick answers for everyday tasks", icon: <SwiftMark color="var(--hv-chart-1)" /> },
+  { value: "vane-deep", label: "Vane Deep", description: "Careful writing and code", icon: <DeepMark color="var(--hv-chart-2)" /> },
 ];
 
-export const folders = [
-  { value: "ledger", label: "ledger" },
-  { value: "ledger-billing", label: "ledger/src/billing" },
-  { value: "handbook", label: "finance-handbook/rfcs/2026-rounding-and-minor-units" },
+export const folders: PromptOption[] = [
+  { value: "q3-campaign", label: "Q3 campaign" },
+  { value: "brand-assets", label: "Brand assets" },
+  { value: "hiring", label: "Hiring" },
+  { value: "research", label: "Research" },
 ];
 
-export const apps = [
-  { value: "tracker", label: "Issue tracker" },
-  { value: "repo", label: "Code host" },
-  { value: "chat", label: "Team chat" },
-  { value: "warehouse", label: "Data warehouse" },
+/** Invented apps. No real product names or logos. */
+export const apps: PromptOption[] = [
+  { value: "postbox", label: "Postbox", description: "Mail and shared inboxes", icon: <PostboxMark color="var(--hv-chart-3)" /> },
+  { value: "relay", label: "Relay", description: "Team chat", icon: <RelayMark color="var(--hv-chart-4)" /> },
+  { value: "tasklane", label: "Tasklane", description: "Projects and tasks", icon: <TasklaneMark color="var(--hv-chart-1)" /> },
+  { value: "loomdesk", label: "Loomdesk", description: "Support tickets", icon: <LoomdeskMark color="var(--hv-chart-5)" /> },
+  { value: "knotwork", label: "Knotwork", description: "Docs and wikis", icon: <KnotworkMark color="var(--hv-chart-6)" /> },
 ];
 
-/** Files the demo's attach button adds, one per press. */
+/** Files the demo's plus button adds, one per press. */
 export const files: PromptAttachment[] = [
-  { id: "totals", name: "totals.ts", meta: "2 KB" },
-  { id: "report", name: "yen-invoice-drift.png", kind: "image", meta: "184 KB" },
-  { id: "test", name: "totals.test.ts", meta: "4 KB" },
-  { id: "export", name: "invoices-2026-11-export.csv", meta: "1.2 MB" },
+  { id: "brief", name: "q3-campaign-brief.pdf", meta: "212 KB" },
+  { id: "moodboard", name: "autumn-moodboard.png", kind: "image", meta: "1.4 MB" },
+  { id: "budget", name: "media-budget-2026.csv", meta: "18 KB" },
 ];
 
-/** A composer for a coding agent. Sending starts a short pretend reply, which you can stop. */
+/** A composer for a general work assistant. Sending starts a short pretend reply, which you can stop. */
 export default function PromptComposerDefault(props: Partial<PromptComposerProps>) {
-  const [attachments, setAttachments] = useState<PromptAttachment[]>(files.slice(0, 2));
+  const [attachments, setAttachments] = useState<PromptAttachment[]>([]);
   const [status, setStatus] = useState<PromptComposerStatus>("idle");
-  const [note, setNote] = useState("Tally is ready.");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   return (
-    <div className="flex w-full max-w-170 flex-col gap-3">
-      {/* One reserved line, so the composer does not move when the note changes. */}
-      <p className="caption-5 h-4 truncate px-1 text-fg-subtle" aria-live="polite">
-        {note}
-      </p>
-      <PromptComposer
-        defaultValue="Why are yen invoice totals one unit lower than the order page?"
-        placeholder="Ask Tally about this repository"
-        maxLength={2000}
-        models={models}
-        folders={folders}
-        defaultFolder="ledger-billing"
-        apps={apps}
-        defaultConnectedApps={["repo"]}
-        dictation="Also check the won invoices, and add a test for three lines that each round down."
-        onRequestApproval={() => setNote("Approval requested from Mara Okafor.")}
-        status={status}
-        attachments={attachments}
-        onAttach={() => {
-          const next = files.find((file) => !attachments.some((item) => item.id === file.id));
-          if (next) setAttachments([...attachments, next]);
-        }}
-        onRemoveAttachment={(id) => setAttachments(attachments.filter((item) => item.id !== id))}
-        onSubmit={(_, detail) => {
-          setStatus("streaming");
-          setNote(`Tally is replying with ${models.find((m) => m.value === detail.model)?.label ?? "the default model"}.`);
-          timer.current = setTimeout(() => {
-            setStatus("idle");
-            setNote("Tally replied.");
-          }, 4000);
-        }}
-        onStop={() => {
-          clearTimeout(timer.current);
-          setStatus("idle");
-          setNote("You stopped the reply.");
-        }}
-        {...props}
-      />
-    </div>
+    <PromptComposer
+      maxLength={2000}
+      models={models}
+      folders={folders}
+      apps={apps}
+      defaultConnectedApps={["postbox", "relay", "tasklane"]}
+      dictation="Draft the launch email for the Q3 campaign and list what is still missing from the brief."
+      onRequestApproval={() => {}}
+      status={status}
+      attachments={attachments}
+      onAttach={() => {
+        const next = files.find((file) => !attachments.some((item) => item.id === file.id));
+        if (next) setAttachments([...attachments, next]);
+      }}
+      onRemoveAttachment={(id) => setAttachments(attachments.filter((item) => item.id !== id))}
+      onSubmit={() => {
+        setStatus("streaming");
+        timer.current = setTimeout(() => setStatus("idle"), 4000);
+      }}
+      onStop={() => {
+        clearTimeout(timer.current);
+        setStatus("idle");
+      }}
+      {...props}
+    />
   );
 }
