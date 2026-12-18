@@ -11,3 +11,50 @@ html {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
+
+/* ── Site chrome ─────────────────────────────────────────────────────── */
+
+body {
+  background: var(--hv-color-bg);
+}
+
+/* Nav: the current section. SiteNav sets the class from :target-current where supported, or from an IntersectionObserver. */
+.site-nav-links {
+  scroll-target-group: auto;
+}
+.site-nav-links a.target-current {
+  color: var(--hv-color-fg);
+  background: var(--hv-tone-neutral-fill);
+}
+
+/* Section reveals: rise 32px and fade in once, driven by scroll. Decorative, so no fallback. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes hv-reveal {
+      from {
+        opacity: 0;
+        transform: translateY(32px);
+      }
+    }
+    .reveal {
+      animation: hv-reveal auto cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+
+    /* Tagline: each word turns from muted to full ink in reading order as the section scrolls. */
+    @keyframes hv-ink {
+      from {
+        opacity: 0.28;
+      }
+    }
+    .tagline {
+      view-timeline: --tagline block;
+    }
+    .tagline-word {
+      animation: hv-ink auto cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-timeline: --tagline;
+      animation-range: cover calc(20% + var(--i) * (30% / var(--n))) cover calc(24% + var(--i) * (30% / var(--n)));
+    }
+  }
+}

@@ -50,7 +50,7 @@ export default function DitherWaveQA() {
           </button>
         ))}
       </div>
-      <div className="grid min-h-[70dvh] place-items-center px-6 py-10">
+      <div className="grid min-h-[70dvh] grid-cols-[minmax(0,1fr)] place-items-center px-6 py-10">
         <DitherWaveCards autoPlay={autoPlay} replayKey={replayKey} wave={current?.wave} />
       </div>
     </main>

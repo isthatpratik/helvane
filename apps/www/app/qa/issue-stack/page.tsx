@@ -18,7 +18,7 @@ export default function IssueStackQA() {
           <Toggle onClick={() => setAutoPlay(!autoPlay)}>{autoPlay ? "Autoplay on" : "Autoplay off"}</Toggle>
         </div>
       </div>
-      <div className="grid min-h-[70dvh] place-items-center px-6">
+      <div className="grid min-h-[70dvh] grid-cols-[minmax(0,1fr)] place-items-center px-6">
         <IssueStackDefault autoPlay={autoPlay} />
       </div>
     </main>
