@@ -4,8 +4,6 @@ import type { DotPattern, DotPatternName } from "@helvane/ui/motion/dot-matrix-l
 import DotMatrixLoaderDefault from "@helvane/ui/motion/dot-matrix-loader/examples/default";
 import { useState } from "react";
 
-type Theme = "light" | "dark";
-
 /** A custom pattern: a checkerboard that flips, to prove the function API works. */
 const checker: DotPattern = (x, y, t) => (((x + y) % 2 === 0) === Math.floor(t * 1.5) % 2 > 0 ? 1 : 0.1);
 
@@ -21,18 +19,15 @@ const SIZES = [3, 4, 5, 6, 7];
 const SPEEDS = [0.5, 1, 2];
 
 export default function DotMatrixLoaderQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [pattern, setPattern] = useState(0);
   const [size, setSize] = useState(5);
   const [speed, setSpeed] = useState(1);
   const current = PATTERNS[pattern] ?? PATTERNS[0];
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-6 pt-8">
-        <h1 className="title-4">Dot Matrix Loader</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-end gap-3 px-6 pt-8">
         <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] ?? 1)}>Speed {speed}×</Toggle>
         </div>
       </div>
@@ -41,7 +36,7 @@ export default function DotMatrixLoaderQA() {
       <div className="grid min-h-[70dvh] grid-cols-[minmax(0,1fr)] place-items-center px-6 py-10">
         <DotMatrixLoaderDefault pattern={current?.pattern} size={size} speed={speed} />
       </div>
-    </main>
+    </div>
   );
 }
 

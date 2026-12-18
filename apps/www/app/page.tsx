@@ -1,3 +1,5 @@
+import { Hero } from "./hero";
+import { GroupSpy } from "./group-spy";
 import PromptComposerDefault from "@helvane/ui/ai/prompt-composer/examples/default";
 import MatchVerdictDefault from "@helvane/ui/ai/match-verdict/examples/default";
 import ChangeFeedDefault from "@helvane/ui/ai/change-feed/examples/default";
@@ -26,7 +28,6 @@ import ReasoningTraceDefault from "@helvane/ui/ai/reasoning-trace/examples/defau
 import ToolCallLedgerDefault from "@helvane/ui/ai/tool-call-ledger/examples/default";
 import { IndexFooter } from "@helvane/ui/blocks/index-footer";
 import PlanMatrixDefault from "@helvane/ui/blocks/plan-matrix/examples/default";
-import { RuledHero } from "@helvane/ui/blocks/ruled-hero";
 import GappedDonutDefault from "@helvane/ui/charts/gapped-donut/examples/default";
 import MetricDeltaDefault from "@helvane/ui/charts/metric-delta/examples/default";
 import EdgeFrostChangelog from "@helvane/ui/components/edge-frost/examples/default";
@@ -39,7 +40,7 @@ import RollingCounterDefault from "@helvane/ui/motion/rolling-counter/examples/d
 import RouteGridPanel from "@helvane/ui/motion/route-grid/examples/default";
 import ScrambleLabelDefault from "@helvane/ui/motion/scramble-label/examples/default";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, Suspense } from "react";
 import { ArrowRight, ArrowUpRight } from "runeicons-react";
 import { CATALOG, CATEGORIES, type CategoryId, REPO_URL } from "./catalog";
 import { SiteNav } from "./site-nav";
@@ -146,18 +147,7 @@ export default function Home() {
     <>
       <SiteNav />
       <main id="main" tabIndex={-1} className="outline-none">
-        <div className="pt-20">
-          <RuledHero
-            eyebrow="Helvane · React design system"
-            title="Calm interfaces for products that think,"
-            titleMuted="and for the page that sells them."
-            description={`${CATALOG.length} components for AI products and their marketing pages. One set of tokens, light and dark, with keyboard support and reduced motion in every piece.`}
-            primaryAction={{ label: "Browse the components", href: "#components", icon: <ArrowRight size={16} /> }}
-            secondaryAction={{ label: "Read the design rules", href: `${REPO_URL}/blob/main/DESIGN.md` }}
-            visual={<HeroVisual />}
-            visualPlacement="side"
-          />
-        </div>
+        <Hero />
 
         <Tagline />
 
@@ -169,7 +159,8 @@ export default function Home() {
           <p className="body-5 mt-4 max-w-xl text-pretty text-fg-muted">
             Every preview below is the real component, running live. Open any of them to see it full size with a light and dark switch.
           </p>
-          <div className="mt-16 flex flex-col gap-24">
+          <CategoryIndex />
+          <div className="mt-12 flex flex-col gap-24">
             {CATEGORIES.map((category) => (
               <Category key={category.id} id={category.id} name={category.name} summary={category.summary} />
             ))}
@@ -256,14 +247,6 @@ export default function Home() {
   );
 }
 
-function HeroVisual() {
-  return (
-    <div className="grid place-items-center gap-8 rounded-overlay border border-border bg-surface-raised/60 p-6 bg-dots sm:p-10">
-      <IssueStackDefault />
-    </div>
-  );
-}
-
 /** The tagline reveal: each word moves from muted to full ink as the section scrolls through. */
 function Tagline() {
   const words = "Put any two pieces side by side. They look like they were made together, because they were.".split(" ");
@@ -281,10 +264,35 @@ function Tagline() {
   );
 }
 
+/** A sticky ruled index of the five groups, with counts, so every group is one click away. */
+function CategoryIndex() {
+  return (
+    <nav aria-label="Component groups" className="sticky top-18 z-30 -mx-4 mt-10 bg-bg px-4 sm:-mx-6 sm:px-6">
+      <ol className="flex gap-1 overflow-x-auto border-border border-y py-2 [scrollbar-width:none]">
+        {CATEGORIES.map((c, i) => (
+          <li key={c.id} className="shrink-0">
+            <a
+              href={`#group-${c.id}`}
+              className="caption-4 inline-flex h-9 items-center gap-2 rounded-control px-3 text-fg-muted transition-[color,background-color,scale] duration-200 ease-standard hover:bg-tone-neutral-fill hover:text-fg aria-[current=true]:bg-tone-neutral-fill aria-[current=true]:text-fg active:scale-[0.96] pointer-coarse:h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <span className="label-mono tabular-nums text-fg-subtle">{String(i + 1).padStart(2, "0")}</span>
+              {c.name}
+              <span className="label-mono tabular-nums text-fg-subtle">{CATALOG.filter((item) => item.category === c.id).length}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <GroupSpy ids={GROUP_IDS} />
+    </nav>
+  );
+}
+
+const GROUP_IDS = CATEGORIES.map((c) => c.id);
+
 function Category({ id, name, summary }: { id: CategoryId; name: string; summary: string }) {
   const items = CATALOG.filter((item) => item.category === id);
   return (
-    <div aria-labelledby={`cat-${id}`}>
+    <div id={`group-${id}`} aria-labelledby={`cat-${id}`} className="scroll-mt-36">
       <div className="flex flex-col gap-2 border-border border-b pb-4 sm:flex-row sm:items-end sm:justify-between">
         <h3 id={`cat-${id}`} className="display-3">
           {name}
@@ -297,7 +305,8 @@ function Category({ id, name, summary }: { id: CategoryId; name: string; summary
           return (
             <li key={item.slug} className={`reveal min-w-0 ${preview?.wide ? "md:col-span-2" : ""}`}>
               <Tile slug={item.slug} name={item.name} summary={item.summary} inPage={IN_PAGE[item.slug]} grows={preview?.grows} fill={preview?.fill} menusUp={preview?.menusUp}>
-                {preview?.node}
+                {/* One boundary per demo: React hydrates the tiles one by one and yields between them. */}
+                {preview?.node && <Suspense>{preview.node}</Suspense>}
               </Tile>
             </li>
           );

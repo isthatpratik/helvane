@@ -4,8 +4,6 @@ import { DITHER_WAVE_COLORS, type DitherWaveProps } from "@helvane/ui/motion/dit
 import DitherWaveCards from "@helvane/ui/motion/dither-wave/examples/default";
 import { useState } from "react";
 
-type Theme = "light" | "dark";
-
 const PRESETS: { name: string; wave: Partial<DitherWaveProps> }[] = [
   { name: "Original", wave: {} },
   { name: "Ember", wave: { colors: DITHER_WAVE_COLORS.ember, shape: "circle", easing: "smooth" } },
@@ -17,18 +15,15 @@ const PRESETS: { name: string; wave: Partial<DitherWaveProps> }[] = [
 ];
 
 export default function DitherWaveQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [autoPlay, setAutoPlay] = useState(true);
   const [preset, setPreset] = useState(0);
   const [replayKey, setReplayKey] = useState(0);
   const current = PRESETS[preset] ?? PRESETS[0];
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-6 pt-8">
-        <h1 className="title-4">Dither Wave</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-end gap-3 px-6 pt-8">
         <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setAutoPlay(!autoPlay)}>{autoPlay ? "Autoplay on" : "Autoplay off"}</Toggle>
           <Toggle onClick={() => setReplayKey(replayKey + 1)}>Replay</Toggle>
         </div>
@@ -53,7 +48,7 @@ export default function DitherWaveQA() {
       <div className="grid min-h-[70dvh] grid-cols-[minmax(0,1fr)] place-items-center px-6 py-10">
         <DitherWaveCards autoPlay={autoPlay} replayKey={replayKey} wave={current?.wave} />
       </div>
-    </main>
+    </div>
   );
 }
 

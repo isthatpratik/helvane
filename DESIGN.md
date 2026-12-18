@@ -112,7 +112,7 @@ Known gap: the execution plan lists `ease-standard` as `cubic-bezier(0.2, 0, 0, 
 - One file per component that users copy: `packages/ui/src/<area>/<name>/<name>.tsx`.
 - Demos in `examples/*.tsx` next to it. The same file feeds the docs preview and the QA page.
 - `data-slot` on every part and `data-state` for state, so users can restyle without changing the code.
-- A QA page at `apps/www/app/qa/<name>/page.tsx` with a light/dark toggle and realistic content.
+- A QA page at `apps/www/app/qa/<name>/page.tsx` with realistic content, and a `layout.tsx` next to it that wraps the page in `<Specimen slug="<name>">`. The specimen adds the header, the Preview, Code, Install and Anatomy tabs, and a light or dark stage. Do not add a title or a theme toggle to the page.
 - A spec at `docs/components/<name>.md` with anatomy, motion, accessibility and performance sections.
 
 ## 5. Accessibility (WCAG 2.2 AA)

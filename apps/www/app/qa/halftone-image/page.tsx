@@ -5,22 +5,17 @@ import HalftoneImageDefault, { paintRidgeline } from "@helvane/ui/components/hal
 import { HalftoneImage } from "@helvane/ui/components/halftone-image";
 import { useState } from "react";
 
-type Theme = "light" | "dark";
-
 const PITCHES = [4, 5, 7, 10, 16];
 
 export default function HalftoneImageQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [pitch, setPitch] = useState(1);
   const [accent, setAccent] = useState(true);
   const p = PITCHES[pitch % PITCHES.length] ?? 5;
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-6 pt-8">
-        <h1 className="title-4">Halftone Image</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-end gap-3 px-6 pt-8">
         <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setPitch(pitch + 1)}>Pitch {p}px</Toggle>
           <Toggle onClick={() => setAccent(!accent)}>{accent ? "Two inks" : "One ink"}</Toggle>
         </div>
@@ -49,7 +44,7 @@ export default function HalftoneImageQA() {
           <figcaption className="label-mono text-fg-subtle">Load error</figcaption>
         </figure>
       </section>
-    </main>
+    </div>
   );
 }
 

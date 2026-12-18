@@ -4,13 +4,10 @@ import RollingCounterDefault, { nextValues, START_VALUES } from "@helvane/ui/mot
 import { RollingCounter } from "@helvane/ui/motion/rolling-counter";
 import { useEffect, useState } from "react";
 
-type Theme = "light" | "dark";
-
 /** Edge cases: width changes, sign flips and notation changes. */
 const EDGES = [99, 100, 999, 1_000, -1, 0, 1_240_000, 98.5];
 
 export default function RollingCounterQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [autoPlay, setAutoPlay] = useState(true);
   const [values, setValues] = useState(START_VALUES);
   const [edge, setEdge] = useState(0);
@@ -24,11 +21,9 @@ export default function RollingCounterQA() {
   const edgeValue = EDGES[edge % EDGES.length] ?? 0;
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-6 pt-8">
-        <h1 className="title-4">Rolling Counter</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-end gap-3 px-6 pt-8">
         <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setAutoPlay(!autoPlay)}>{autoPlay ? "Autoplay on" : "Autoplay off"}</Toggle>
           <Toggle onClick={() => setValues(nextValues(values))}>Change value</Toggle>
         </div>
@@ -43,7 +38,7 @@ export default function RollingCounterQA() {
           <RollingCounter value={edgeValue} format={{ notation: "compact" }} prefix="~" className="display-3 text-fg-muted" />
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 

@@ -5,13 +5,10 @@ import DotNumeralsDefault, { nextReading, START_READING } from "@helvane/ui/moti
 import { DotNumerals } from "@helvane/ui/motion/dot-numerals";
 import { useEffect, useState } from "react";
 
-type Theme = "light" | "dark";
-
 /** Edge cases: width changes, signs, separators and marks. */
 const EDGES: (number | string)[] = [99, 100, 1_000, -42, 0, "12:45", ",240.50", "98.6%", "+7/-3"];
 
 export default function DotNumeralsQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [autoPlay, setAutoPlay] = useState(true);
   const [reading, setReading] = useState(START_READING);
   const [edge, setEdge] = useState(0);
@@ -25,11 +22,9 @@ export default function DotNumeralsQA() {
   const edgeValue = EDGES[edge % EDGES.length] ?? 0;
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-6 pt-8">
-        <h1 className="title-4">Dot Numerals</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-end gap-3 px-6 pt-8">
         <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setAutoPlay(!autoPlay)}>{autoPlay ? "Autoplay on" : "Autoplay off"}</Toggle>
           <Toggle onClick={() => setReading(nextReading(reading))}>Change value</Toggle>
         </div>
@@ -42,7 +37,7 @@ export default function DotNumeralsQA() {
         <DotNumerals value={edgeValue} minChars={9} size="md" aria-live="polite" />
         <DotNumerals value={edgeValue} size="sm" ghost={false} className="text-fg-muted" />
       </section>
-    </main>
+    </div>
   );
 }
 

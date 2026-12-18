@@ -3,25 +3,20 @@
 import IssueStackDefault from "@helvane/ui/ai/issue-stack/examples/default";
 import { useState } from "react";
 
-type Theme = "light" | "dark";
-
 export default function IssueStackQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [autoPlay, setAutoPlay] = useState(true);
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-3xl items-center justify-between px-6 pt-8">
-        <h1 className="title-4">Issue Stack</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-3xl items-center justify-end px-6 pt-8">
         <div className="flex gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setAutoPlay(!autoPlay)}>{autoPlay ? "Autoplay on" : "Autoplay off"}</Toggle>
         </div>
       </div>
       <div className="grid min-h-[70dvh] grid-cols-[minmax(0,1fr)] place-items-center px-6">
         <IssueStackDefault autoPlay={autoPlay} />
       </div>
-    </main>
+    </div>
   );
 }
 

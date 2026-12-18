@@ -12,7 +12,7 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3100. The home page shows every component live. Each component also has a QA page with a light/dark toggle at `http://localhost:3100/qa/<name>`, for example:
+Then open http://localhost:3100. The home page shows every component live. Each component also has a specimen page with a live preview, code, install steps and its parts at `http://localhost:3100/qa/<name>`, for example:
 
 - http://localhost:3100/qa/issue-stack
 - http://localhost:3100/qa/dither-wave

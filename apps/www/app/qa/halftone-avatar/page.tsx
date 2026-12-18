@@ -4,8 +4,6 @@ import { HalftoneAvatar, type HalftoneAvatarShape } from "@helvane/ui/components
 import HalftoneAvatarDemo from "@helvane/ui/components/halftone-avatar/examples/default";
 import { useState } from "react";
 
-type Theme = "light" | "dark";
-
 /** Mixed inputs: names, emails, IDs, one letter, non-Latin text, a very long string. */
 const SAMPLES = [
   "Ada Okonkwo",
@@ -23,16 +21,13 @@ const SAMPLES = [
 ];
 
 export default function HalftoneAvatarQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [shape, setShape] = useState<HalftoneAvatarShape>("circle");
   const [initials, setInitials] = useState(false);
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-6 pt-8">
-        <h1 className="title-4">Halftone Avatar</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-end gap-3 px-6 pt-8">
         <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setShape(shape === "circle" ? "square" : "circle")}>
             {shape === "circle" ? "Circle" : "Square"}
           </Toggle>
@@ -59,7 +54,7 @@ export default function HalftoneAvatarQA() {
           </ul>
         </section>
       </div>
-    </main>
+    </div>
   );
 }
 

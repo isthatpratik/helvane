@@ -4,25 +4,20 @@
 import FeatureBentoDefault from "@helvane/ui/blocks/feature-bento/examples/default";
 import { useState } from "react";
 
-type Theme = "light" | "dark";
-
 export default function FeatureBentoDefaultQA() {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [numbered, setNumbered] = useState(true);
 
   return (
-    <main data-theme={theme} className="min-h-dvh bg-bg text-fg">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-8">
-        <h1 className="title-4">Feature Bento</h1>
+    <div data-slot="demo">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-end gap-3 px-6 py-8">
         <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Dark" : "Light"}</Toggle>
           <Toggle onClick={() => setNumbered(!numbered)}>{numbered ? "Numbers on" : "Numbers off"}</Toggle>
         </div>
       </div>
       <div className="mx-auto max-w-6xl px-6 pb-32">
         <FeatureBentoDefault numbered={numbered} />
       </div>
-    </main>
+    </div>
   );
 }
 
