@@ -11,6 +11,11 @@ export default function Home() {
             Issue Stack
           </Link>
         </li>
+        <li className="mt-2">
+          <Link href="/qa/dither-wave" className="title-4 underline underline-offset-4">
+            Dither Wave
+          </Link>
+        </li>
       </ul>
     </main>
   );

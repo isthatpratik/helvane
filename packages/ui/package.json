@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     "./ai/issue-stack": "./src/ai/issue-stack/issue-stack.tsx",
-    "./ai/issue-stack/examples/*": "./src/ai/issue-stack/examples/*.tsx"
+    "./ai/issue-stack/examples/*": "./src/ai/issue-stack/examples/*.tsx",
+    "./motion/dither-wave": "./src/motion/dither-wave/dither-wave.tsx",
+    "./motion/dither-wave/examples/*": "./src/motion/dither-wave/examples/*.tsx"
   },
   "scripts": {
     "typecheck": "tsc -p ."
