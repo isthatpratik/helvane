@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "@helvane/core/styles.css";
+
+@source "../../../packages/ui/src";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+html {
+  background: var(--hv-color-bg);
+  color: var(--hv-color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}

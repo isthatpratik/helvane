@@ -1,0 +1,152 @@
+/*
+ * Helvane design tokens — Calm style (placeholder values).
+ * These are starting points until the M1 design-language pass in Figma
+ * replaces them. Components only ever reference the semantic layer below.
+ */
+
+/* ── Semantic colour tokens ─────────────────────────────────────────── */
+
+:root {
+  color-scheme: light;
+
+  --hv-color-bg: #f5f5f4;
+  --hv-color-surface: #ffffff;
+  --hv-color-surface-raised: #fafafa;
+  --hv-color-border: rgb(0 0 0 / 0.08);
+  --hv-color-border-strong: rgb(0 0 0 / 0.14);
+
+  --hv-color-fg: #161616;
+  --hv-color-fg-muted: #5f5f5f;
+  --hv-color-fg-subtle: #8f8f8f;
+  --hv-color-fg-faint: rgb(0 0 0 / 0.12);
+
+  --hv-color-ring: #4f6bed;
+
+  /* Tones: a quiet tinted fill plus a readable foreground. */
+  --hv-tone-neutral-fill: rgb(0 0 0 / 0.05);
+  --hv-tone-neutral-fg: #4a4a4a;
+  --hv-tone-accent-fill: rgb(79 107 237 / 0.1);
+  --hv-tone-accent-fg: #3a55d6;
+  --hv-tone-success-fill: rgb(22 163 74 / 0.1);
+  --hv-tone-success-fg: #15803d;
+  --hv-tone-warning-fill: rgb(217 119 6 / 0.12);
+  --hv-tone-warning-fg: #b45309;
+  --hv-tone-danger-fill: rgb(220 38 38 / 0.1);
+  --hv-tone-danger-fg: #d1361f;
+  --hv-tone-info-fill: rgb(8 145 178 / 0.1);
+  --hv-tone-info-fg: #0e7490;
+
+  --hv-shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.16);
+}
+
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --hv-color-bg: #181818;
+  --hv-color-surface: #1f1f1f;
+  --hv-color-surface-raised: #272727;
+  --hv-color-border: rgb(255 255 255 / 0.08);
+  --hv-color-border-strong: rgb(255 255 255 / 0.14);
+
+  --hv-color-fg: #f2f2f2;
+  --hv-color-fg-muted: #a3a3a3;
+  --hv-color-fg-subtle: #737373;
+  --hv-color-fg-faint: rgb(255 255 255 / 0.14);
+
+  --hv-color-ring: #7b93ff;
+
+  --hv-tone-neutral-fill: rgb(255 255 255 / 0.07);
+  --hv-tone-neutral-fg: #c4c4c4;
+  --hv-tone-accent-fill: rgb(123 147 255 / 0.14);
+  --hv-tone-accent-fg: #93a7ff;
+  --hv-tone-success-fill: rgb(74 222 128 / 0.12);
+  --hv-tone-success-fg: #6ee7a0;
+  --hv-tone-warning-fill: rgb(251 191 36 / 0.12);
+  --hv-tone-warning-fg: #f5c35b;
+  --hv-tone-danger-fill: rgb(248 113 113 / 0.14);
+  --hv-tone-danger-fg: #ff8a73;
+  --hv-tone-info-fill: rgb(34 211 238 / 0.12);
+  --hv-tone-info-fg: #6fd8ec;
+
+  --hv-shadow-card: 0 0 0 1px rgb(0 0 0 / 0.2), 0 16px 40px -20px rgb(0 0 0 / 0.7);
+}
+
+/* ── Map tokens to Tailwind utilities (bg-surface, text-fg-muted, …) ── */
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-bg: var(--hv-color-bg);
+  --color-surface: var(--hv-color-surface);
+  --color-surface-raised: var(--hv-color-surface-raised);
+  --color-border: var(--hv-color-border);
+  --color-border-strong: var(--hv-color-border-strong);
+  --color-fg: var(--hv-color-fg);
+  --color-fg-muted: var(--hv-color-fg-muted);
+  --color-fg-subtle: var(--hv-color-fg-subtle);
+  --color-fg-faint: var(--hv-color-fg-faint);
+  --color-ring: var(--hv-color-ring);
+
+  --color-tone-neutral-fill: var(--hv-tone-neutral-fill);
+  --color-tone-neutral-fg: var(--hv-tone-neutral-fg);
+  --color-tone-accent-fill: var(--hv-tone-accent-fill);
+  --color-tone-accent-fg: var(--hv-tone-accent-fg);
+  --color-tone-success-fill: var(--hv-tone-success-fill);
+  --color-tone-success-fg: var(--hv-tone-success-fg);
+  --color-tone-warning-fill: var(--hv-tone-warning-fill);
+  --color-tone-warning-fg: var(--hv-tone-warning-fg);
+  --color-tone-danger-fill: var(--hv-tone-danger-fill);
+  --color-tone-danger-fg: var(--hv-tone-danger-fg);
+  --color-tone-info-fill: var(--hv-tone-info-fill);
+  --color-tone-info-fg: var(--hv-tone-info-fg);
+
+  --shadow-card: var(--hv-shadow-card);
+
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* A timer fill is the one place motion is linear: it has to show time honestly. */
+  --animate-progress: hv-progress linear forwards;
+  --animate-breathe: hv-breathe 1.6s var(--ease-standard) infinite;
+  --animate-breathe-ring: hv-breathe-ring 1.6s var(--ease-standard) infinite;
+
+  @keyframes hv-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes hv-breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(0.6); }
+  }
+  @keyframes hv-breathe-ring {
+    0% { transform: scale(0.9); opacity: 0.7; }
+    100% { transform: scale(1.75); opacity: 0; }
+  }
+}
+
+/* ── Named text styles (one definition each, used everywhere) ───────── */
+
+@utility title-4 {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 500;
+}
+
+@utility body-6 {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 400;
+}
+
+@utility caption-4 {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 500;
+}
+
+@utility caption-5 {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 400;
+}

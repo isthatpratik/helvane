@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "www",
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": ["pnpm", "--filter", "www", "dev"],
+      "port": 3100
+    }
+  ]
+}
