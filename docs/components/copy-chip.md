@@ -34,12 +34,14 @@ A mono chip for a value people copy: an API key, a command, an ID. The copy icon
 
 | Size | Chip | Button | Icon | Text |
 |---|---|---|---|---|
-| `sm` | 28px | 20px (24px hit area) | 14px | 12px |
+| `sm` | 28px | 20px (hit area 36 × 40px) | 14px | 12px |
 | `md` | 32px | 24px | 16px | 14px |
 
 **Middle truncation:** `truncate={{ start: 12, end: 4 }}` shows `hv_live_51Qm…G1hJ`. The full value stays in the tooltip, for screen readers (an `sr-only` copy) and on the clipboard.
 
 ---
+
+Hit area: the button's `::after` extends it to 40px tall (40 × 40 at `md`, 36 × 40 at `sm`) and 44px tall on touch screens. On the left it stops at the gap, so it never covers the value text. Keep at least 8px between stacked chips.
 
 ## 2. Motion
 

@@ -52,6 +52,22 @@ const STEP = {
   exit: { opacity: 0, transition: { duration: DURATION.fast, ease: EASE_STANDARD } },
 } as const;
 
+/**
+ * Smooth open and close for a <details>. This animates `block-size` (height)
+ * on purpose: the user opened or closed the disclosure, and the content below
+ * must move with it instead of jumping. It is a CSS transition, so a second
+ * click retargets it mid-way. Browsers without `interpolate-size` or
+ * `::details-content` open and close in one step, which is the native behaviour.
+ */
+const DISCLOSURE = cn(
+  "[interpolate-size:allow-keywords]",
+  "[&::details-content]:block [&::details-content]:overflow-y-clip [&::details-content]:[block-size:0]",
+  "[&::details-content]:transition-[block-size,content-visibility] [&::details-content]:transition-discrete",
+  "[&::details-content]:duration-200 [&::details-content]:ease-standard",
+  "open:[&::details-content]:[block-size:auto] open:[&::details-content]:duration-300",
+  "motion-reduce:[&::details-content]:transition-none",
+);
+
 const SPOKEN: Record<ReasoningStepStatus, string> = {
   done: "Done: ",
   active: "In progress: ",
@@ -96,12 +112,14 @@ export function ReasoningTrace({
         className={cn("w-full max-w-120", className)}
         {...props}
       >
-        <details open={isOpen} onToggle={onToggle} className="group/trace">
+        <details open={isOpen} onToggle={onToggle} className={cn("group/trace", DISCLOSURE)}>
           <summary
             data-slot="reasoning-trace-summary"
             className={cn(
-              "inline-flex h-7 cursor-pointer list-none items-center gap-2 rounded-control pr-2 pl-1 outline-none select-none [&::-webkit-details-marker]:hidden",
-              "text-fg-muted transition-[background-color,color] duration-150 ease-standard hover:bg-tone-neutral-fill hover:text-fg",
+              // 28px tall; the pseudo-element extends the hit area to 40px.
+              "relative before:absolute before:inset-x-0 before:-inset-y-1.5 pointer-coarse:before:inset-0",
+              "inline-flex h-7 pointer-coarse:h-11 cursor-pointer list-none items-center gap-2 rounded-control pr-2 pl-1 outline-none select-none [&::-webkit-details-marker]:hidden",
+              "text-fg-muted transition-[background-color,color,scale] duration-150 ease-standard hover:bg-tone-neutral-fill hover:text-fg active:scale-[0.96]",
               "focus-visible:ring-2 focus-visible:ring-ring",
             )}
           >
@@ -132,7 +150,7 @@ export function ReasoningTrace({
             )}
           </summary>
 
-          <ol data-slot="reasoning-trace-steps" className="mt-2 pl-1">
+          <ol data-slot="reasoning-trace-steps" className="pt-2 pl-1">
             <AnimatePresence initial={false}>
               {steps.map((step, i) => (
                 <motion.li
@@ -181,7 +199,11 @@ const Step = memo(function Step({
         {!last && (
           <span
             data-slot="reasoning-trace-rail"
-            className={cn("absolute top-4 -bottom-4 w-px", status === "done" ? "bg-border-strong" : "bg-border")}
+            className={cn(
+              // The rail draws down from its node when the next step arrives.
+              "absolute top-4 -bottom-4 w-px origin-top transition-[scale,background-color] duration-300 ease-standard starting:scale-y-0 motion-reduce:transition-none",
+              status === "done" ? "bg-border-strong" : "bg-border",
+            )}
           />
         )}
         <span data-slot="reasoning-trace-node" className="relative mt-1.5 grid size-2 place-items-center">
@@ -211,7 +233,10 @@ const Step = memo(function Step({
           {step.title}
         </p>
         {step.detail && status !== "pending" && (
-          <p data-slot="reasoning-trace-detail" className="caption-5 mt-0.5 text-pretty text-fg-subtle">
+          <p
+            data-slot="reasoning-trace-detail"
+            className="caption-5 mt-0.5 text-pretty text-fg-subtle transition-[opacity] duration-300 ease-standard starting:opacity-0 motion-reduce:transition-none"
+          >
             {step.detail}
           </p>
         )}

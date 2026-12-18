@@ -25,7 +25,7 @@ A vertical rail of reasoning steps for an agent that streams its thinking. Steps
 | Part (`data-slot`) | Spec |
 |---|---|
 | `reasoning-trace` | `<section>` named by `label`. No card: it sits in the flow of a chat. Max width 480px. `data-state` = `thinking` or `done`. |
-| `reasoning-trace-summary` | `<summary>`, `rounded-control`, 28px tall. Chevron + "Thinking · step N" (adds "of M" only when pending steps show the total) or "Thought for 9 s · 5 steps". |
+| `reasoning-trace-summary` | `<summary>`, `rounded-control`, 28px tall with a 40px hit area (44px on touch). Scales to 0.96 while pressed. Chevron + "Thinking · step N" (adds "of M" only when pending steps show the total) or "Thought for 9 s · 5 steps". |
 | `reasoning-trace-step` | `<li>`, a 12px node column and a text column, 12px gap. `data-state` = `done`, `active` or `pending`. The active step has `aria-current="step"`. |
 | `reasoning-trace-node` | 8px circle on the title's centre line. Done: `fg-subtle` fill. Active: `accent` fill with a 1px accent ring that ripples. Pending: `border-strong` outline on `surface`. |
 | `reasoning-trace-rail` | 1px line from under a node to the next node. `border-strong` after a done step, `border` otherwise. |
@@ -42,6 +42,8 @@ A vertical rail of reasoning steps for an agent that streams its thinking. Steps
 | State change | Node fill and border, and title colour, change over 300 ms. |
 | Active node | The ring scales 0.9 → 1.75 and fades out, every 1.6 s (`animate-breathe-ring`). |
 | Chevron | Rotates 90° in 150 ms. |
+| Expand and collapse | `::details-content` animates `block-size` 0 ↔ auto (300 ms open, 200 ms close) with `interpolate-size: allow-keywords`. Height animates on purpose, so the answer below the trace moves smoothly when the trace collapses. Browsers without support collapse in one step. |
+| Rail | The line under a node draws down (`scaleY` 0 → 1, 300 ms) when the next step arrives. The detail text fades in over 300 ms. |
 
 Reduced motion: steps fade with no movement and the ring is hidden.
 

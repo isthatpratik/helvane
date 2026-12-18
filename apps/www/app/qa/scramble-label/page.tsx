@@ -1,6 +1,6 @@
 "use client";
 
-import type { ScrambleTrigger } from "@helvane/ui/motion/scramble-label";
+import { ScrambleLabel, type ScrambleTrigger } from "@helvane/ui/motion/scramble-label";
 import ScrambleLabelDefault from "@helvane/ui/motion/scramble-label/examples/default";
 import { useState } from "react";
 
@@ -35,7 +35,7 @@ export default function ScrambleLabelQA() {
               setTrigger(t);
               setReplayKey(replayKey + 1);
             }}
-            className="caption-4 rounded-md border border-border px-3 py-2 font-mono text-fg-muted transition-[color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96] aria-selected:bg-surface aria-selected:text-fg"
+            className="caption-4 rounded-control border border-border px-3 py-2 font-mono text-fg-muted transition-[color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96] aria-selected:bg-surface aria-selected:text-fg"
           >
             {t}
           </button>
@@ -44,6 +44,15 @@ export default function ScrambleLabelQA() {
       <div className="grid min-h-[70dvh] grid-cols-[minmax(0,1fr)] place-items-center px-6 py-10">
         <ScrambleLabelDefault key={replayKey} step={step} trigger={trigger} />
       </div>
+      <section className="mx-auto flex max-w-3xl flex-wrap items-center gap-4 px-6 pb-16">
+        <p className="label-mono text-fg-subtle">Hover in a link: the whole link starts it</p>
+        <a
+          href="#logs"
+          className="rounded-control border border-border bg-surface px-4 py-2.5 text-fg-muted outline-none transition-[color,scale] duration-200 ease-standard hover:text-fg focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]"
+        >
+          <ScrambleLabel value="View deploy logs" trigger="hover" duration={500} className="caption-4" />
+        </a>
+      </section>
     </main>
   );
 }
@@ -53,7 +62,7 @@ function Toggle({ onClick, children }: { onClick: () => void; children: React.Re
     <button
       type="button"
       onClick={onClick}
-      className="caption-4 rounded-md border border-border bg-surface px-3 py-2 text-fg-muted transition-[color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96]"
+      className="caption-4 rounded-control border border-border bg-surface px-3 py-2 text-fg-muted transition-[color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96]"
     >
       {children}
     </button>

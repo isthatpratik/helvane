@@ -44,6 +44,6 @@ The rule: **the system is free; the depth is paid.** The free tier must be good 
 ## Status (2026-12-18)
 
 - Milestone M0 (repo and tooling) is in progress. Theme pass 1 (warm paper and ink, one lime accent) is in code. Figma takes over the values at M1.
-- 19 components ship as QA pages at `/qa/<name>`, each with a spec in `docs/components/`. The home page shows all of them live.
+- 40 components ship as QA pages at `/qa/<name>`, each with a spec in `docs/components/`. The home page shows all of them live.
 - Icons: Rune Icons (`runeicons-react`).
 - Not yet set up: Turborepo, Biome, tests, the registry build and CI.

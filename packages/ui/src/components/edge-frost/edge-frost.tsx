@@ -95,13 +95,24 @@ export function EdgeFrost({
           ? `linear-gradient(${dir}, transparent ${a}%, black ${b}%)`
           : `linear-gradient(${dir}, transparent ${a}%, black ${b}%, black ${c}%, transparent ${d}%)`;
         const layer: CSSProperties = { backdropFilter: `blur(${blur.toFixed(2)}px)`, maskImage: mask };
-        return <div key={i} data-slot="edge-frost-layer" className="absolute inset-0" style={layer} />;
+        // People who ask for less transparency get the plain colour fade, with no blur.
+        return (
+          <div
+            key={i}
+            data-slot="edge-frost-layer"
+            className="absolute inset-0 [@media(prefers-reduced-transparency:reduce)]:hidden"
+            style={layer}
+          />
+        );
       })}
       {tintColor ? (
         <div
           data-slot="edge-frost-tint"
           className="absolute inset-0"
-          style={{ backgroundImage: `linear-gradient(${dir}, transparent, ${tintColor})` }}
+          // An eased ramp, mixed in oklab: a straight two-stop fade shows a visible start line.
+          style={{
+            backgroundImage: `linear-gradient(${dir} in oklab, transparent, color-mix(in oklab, ${tintColor} 14%, transparent) 35%, color-mix(in oklab, ${tintColor} 52%, transparent) 68%, ${tintColor})`,
+          }}
         />
       ) : null}
     </div>

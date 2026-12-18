@@ -1,3 +1,12 @@
+import PromptComposerDefault from "@helvane/ui/ai/prompt-composer/examples/default";
+import MatchVerdictDefault from "@helvane/ui/ai/match-verdict/examples/default";
+import ChangeFeedDefault from "@helvane/ui/ai/change-feed/examples/default";
+import SourceChipsDefault from "@helvane/ui/ai/source-chips/examples/default";
+import HalftoneImageDefault from "@helvane/ui/components/halftone-image/examples/default";
+import ArcGlowDefault from "@helvane/ui/motion/arc-glow/examples/default";
+import DotNumeralsDefault from "@helvane/ui/motion/dot-numerals/examples/default";
+import SegmentedControlDefault from "@helvane/ui/components/segmented-control/examples/default";
+import MorphMatrixDefault from "@helvane/ui/motion/morph-matrix/examples/default";
 import CapsuleBarsDefault from "@helvane/ui/charts/capsule-bars/examples/default";
 import TickMeterDefault from "@helvane/ui/charts/tick-meter/examples/default";
 import DotWaffleDefault from "@helvane/ui/charts/dot-waffle/examples/default";
@@ -37,8 +46,9 @@ import { SiteNav } from "./site-nav";
 
 /** Live previews on the home page. Blocks are shown in place (hero, footer) or linked. */
 /** `fill`: the demo sizes itself with container queries, so it needs the full tile width.
+ * `menusUp`: the demo opens menus upward, so it sits at the bottom of a taller tile.
  * `grows`: the demo adds rows as it plays, so its tile reserves the final height up front. */
-const PREVIEWS: Partial<Record<string, { node: ReactNode; wide?: boolean; grows?: boolean; fill?: boolean }>> = {
+const PREVIEWS: Partial<Record<string, { node: ReactNode; wide?: boolean; grows?: boolean; fill?: boolean; menusUp?: boolean }>> = {
   "issue-stack": { node: <IssueStackDefault autoPlay={false} /> },
   "approval-gate": { node: <ApprovalGateDefault /> },
   "phase-ticker": { node: <PhaseTickerDefault />, wide: true },
@@ -68,6 +78,15 @@ const PREVIEWS: Partial<Record<string, { node: ReactNode; wide?: boolean; grows?
   "faq-list": { node: <FaqListDefault />, wide: true, fill: true },
   "cta-band": { node: <CtaBandDefault />, wide: true, fill: true },
   "quote-wall": { node: <QuoteWallDefault />, wide: true, fill: true },
+  "halftone-image": { node: <HalftoneImageDefault />, wide: true, fill: true },
+  "arc-glow": { node: <ArcGlowDefault />, wide: true, fill: true },
+  "dot-numerals": { node: <DotNumeralsDefault /> },
+  "segmented-control": { node: <SegmentedControlDefault /> },
+  "morph-matrix": { node: <MorphMatrixDefault /> },
+  "prompt-composer": { node: <PromptComposerDefault />, wide: true, fill: true, menusUp: true },
+  "match-verdict": { node: <MatchVerdictDefault /> },
+  "change-feed": { node: <ChangeFeedDefault /> },
+  "source-chips": { node: <SourceChipsDefault /> },
 };
 
 /** Blocks that already run full size on this page: their tiles point there instead. */
@@ -145,7 +164,7 @@ export default function Home() {
         <section id="components" tabIndex={-1} aria-labelledby="components-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-24 outline-none sm:px-6">
           <Eyebrow>Components</Eyebrow>
           <h2 id="components-title" className="display-2 mt-3 max-w-2xl">
-            Nineteen pieces, <span className="text-fg-muted">one system.</span>
+            {CATALOG.length} pieces, <span className="text-fg-muted">one system.</span>
           </h2>
           <p className="body-5 mt-4 max-w-xl text-pretty text-fg-muted">
             Every preview below is the real component, running live. Open any of them to see it full size with a light and dark switch.
@@ -277,7 +296,7 @@ function Category({ id, name, summary }: { id: CategoryId; name: string; summary
           const preview = PREVIEWS[item.slug];
           return (
             <li key={item.slug} className={`reveal min-w-0 ${preview?.wide ? "md:col-span-2" : ""}`}>
-              <Tile slug={item.slug} name={item.name} summary={item.summary} inPage={IN_PAGE[item.slug]} grows={preview?.grows} fill={preview?.fill}>
+              <Tile slug={item.slug} name={item.name} summary={item.summary} inPage={IN_PAGE[item.slug]} grows={preview?.grows} fill={preview?.fill} menusUp={preview?.menusUp}>
                 {preview?.node}
               </Tile>
             </li>
@@ -295,6 +314,7 @@ function Tile({
   inPage,
   grows,
   fill,
+  menusUp,
   children,
 }: {
   slug: string;
@@ -303,6 +323,7 @@ function Tile({
   inPage?: { href: string; label: string };
   grows?: boolean;
   fill?: boolean;
+  menusUp?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -310,7 +331,7 @@ function Tile({
       {children && (
         <div
           className={`grid flex-1 grid-cols-[minmax(0,1fr)] overflow-hidden border-border border-b bg-bg p-6 sm:p-8 [&>*]:max-w-full ${
-            grows ? "min-h-112 items-start justify-items-center" : "min-h-72 place-items-center"
+            grows ? "min-h-112 items-start justify-items-center" : menusUp ? "min-h-112 items-end justify-items-center" : "min-h-72 place-items-center"
           }`}
         >
           {fill ? <div className="grid w-full justify-items-center [&>*]:w-full">{children}</div> : children}

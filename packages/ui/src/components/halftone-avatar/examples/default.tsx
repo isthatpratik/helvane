@@ -33,7 +33,7 @@ export default function HalftoneAvatarDemo({
           <h2 className="title-3 text-fg">Workspace members</h2>
           <p className="caption-5 mt-0.5 text-fg-subtle">Northwind · 6 people</p>
         </div>
-        <HalftoneAvatarGroup max={4} size="sm" shape={shape} label="Members">
+        <HalftoneAvatarGroup max={4} size="sm" shape={shape} label="Members" ring="var(--hv-color-surface)">
           {PEOPLE.map((p) => (
             <HalftoneAvatar key={p.email} name={p.name} seed={p.email} initials={initials} />
           ))}

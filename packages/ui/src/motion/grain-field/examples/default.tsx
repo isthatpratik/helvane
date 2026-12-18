@@ -31,7 +31,7 @@ export default function GrainFieldPanel({ field }: { field?: Partial<GrainFieldP
           >
             Request access
           </button>
-          <span className="caption-5 text-fg-subtle">412 teams on the waitlist</span>
+          <span className="caption-5 tabular-nums text-fg-muted">412 teams on the waitlist</span>
         </div>
       </div>
     </GrainField>

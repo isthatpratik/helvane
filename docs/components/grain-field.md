@@ -41,7 +41,7 @@ The root's own background (for example `bg-surface`) shows through where there a
 | `quality` | `"medium"` | See Performance. |
 | `paused` | false | |
 | `intensity` | 0.55 | 0 to 1. Cloud strength. |
-| `grain` | 0.35 | 0 to 1. Grain opacity. 0 turns it off. |
+| `grain` | 0.28 | 0 to 1. Grain opacity. 0 turns it off. |
 | `seed` | 1 | Same seed, same clouds. |
 | `children` | | Content on top. |
 

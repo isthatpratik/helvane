@@ -43,6 +43,8 @@ An odometer for live numbers. Each digit column rolls up or down to its new digi
 
 ---
 
+While a digit rolls, its column has `data-state="rolling"` and a mask fades the top and bottom 16%, so digits slide in and out without a hard cut. At rest (`data-state="idle"`) there is no mask. Reduced motion removes the mask.
+
 ## 3. Accessibility
 
 | Need | How |

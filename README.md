@@ -2,7 +2,7 @@
 
 A calm, precise design system for React: app components, AI patterns and showpiece motion in one consistent style.
 
-Status: early (milestone M0). 19 components are ready for review, in five groups: AI patterns, motion, effects, blocks and charts.
+Status: early (milestone M0). 40 components are ready for review, in five groups: AI patterns, motion, effects, blocks and charts.
 
 ## Run it
 

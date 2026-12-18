@@ -34,9 +34,9 @@ A collapsible log of the tools an agent has run. Each row shows the tool, a shor
 | `tool-call-ledger-trigger` | The row's `<summary>`, only when the call has `output`. |
 | `tool-call-ledger-tool` | Caption 4 mono, `fg`. |
 | `tool-call-ledger-args` | Caption 5 mono, `fg-subtle`, one line, truncated, full value in `title`. |
-| `tool-call-ledger-status` | 72px column. Icon + word in the tone colour: Queued (clock, `fg-subtle`), Running (live dot, accent), Done (check, success), Failed (cross, danger). |
+| `tool-call-ledger-status` | 72px column. In a container narrower than 24rem, only the icon shows and the word stays for screen readers. Icon + word in the tone colour: Queued (clock, `fg-subtle`), Running (live dot, accent), Done (check, success), Failed (cross, danger). |
 | `tool-call-ledger-duration` | 48px column, Caption 5 mono, tabular numbers, right-aligned. `0.3 s`, `12.0 s`, then `1:05`. |
-| `tool-call-ledger-output` | A string renders in a `<pre>`: `bg-surface-raised`, `rounded-container`, max height 192px with scroll. Any other node renders as is. |
+| `tool-call-ledger-output` | A string renders in a `<pre>`: `bg-surface-raised`, `rounded-control`, max height 192px with scroll. Any other node renders as is. |
 | `tool-call-ledger-live` | 12px live indicator: a 6px dot that breathes and a 1px ring that ripples out. |
 
 ---
@@ -47,7 +47,8 @@ A collapsible log of the tools an agent has run. Each row shows the tool, a shor
 |---|---|
 | New row | Fades in and rises 4px, 200 ms, `EASE_STANDARD`. The first render does not animate (`AnimatePresence initial={false}`). |
 | Removed row | Fades out in 150 ms. |
-| Output open | Fades in from 4px above in 200 ms, with `@starting-style` (Tailwind `starting:`). Only `opacity` and `translate` change. Closing is instant. |
+| Output open and close | The row's `::details-content` animates `block-size` 0 ↔ auto (300 ms open, 200 ms close) with `interpolate-size: allow-keywords`. Height animates on purpose: you opened the row, and the rows below must move with it instead of jumping. The whole ledger collapses the same way. The output also fades in from 4px above. Browsers without `interpolate-size` open and close in one step. |
+| Status change | The status mark is keyed by status, so a new mark fades and scales in from 0.5 over 200 ms. |
 | Chevrons | Rotate 90° in 150 ms. |
 | Live dot | `animate-breathe` and `animate-breathe-ring` (1.6 s loop). |
 | Live duration | Redrawn every 100 ms by writing `textContent`, so a tick never re-renders React. It stops while the tab is hidden. |

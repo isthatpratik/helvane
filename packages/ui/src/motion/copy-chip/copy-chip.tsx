@@ -36,8 +36,18 @@ export interface CopyChipProps extends Omit<ComponentProps<"span">, "children" |
 const HOLD = { copied: 1600, failed: 4000 } as const;
 
 const SIZE = {
-  sm: { root: "h-7 gap-1.5 pl-2.5 text-xs", button: "size-5 after:-inset-0.5", icon: 14 },
-  md: { root: "h-8 gap-2 pl-3 text-sm", button: "size-6", icon: 16 },
+  // `after` is the hit area: 40px tall on desktop and 44px on touch. On the left it stops at the gap, so it
+  // never covers the value text.
+  sm: {
+    root: "h-7 gap-1.5 pl-2.5 text-xs",
+    button: "size-5 after:-inset-y-2.5 after:-right-2.5 after:-left-1.5 pointer-coarse:after:-inset-y-3 pointer-coarse:after:-right-3",
+    icon: 14,
+  },
+  md: {
+    root: "h-8 gap-2 pl-3 text-sm",
+    button: "size-6 after:-inset-2 pointer-coarse:after:-inset-y-2.5 pointer-coarse:after:-right-2.5",
+    icon: 16,
+  },
 } as const;
 
 /** Shared by every chip on the page, so VoiceOver never skips a repeat of the same words. */

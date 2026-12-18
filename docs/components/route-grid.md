@@ -36,6 +36,8 @@ No 45° moves and no diamond lattice: all motion is along rows and columns.
 - **Reduced motion:** one still frame: the routes as they stand after 1.2 s.
 - **Paused:** the last frame stays. Theme and prop changes still repaint once.
 
+Node centres sit on a half pixel, so the 3px dots and the thin lines are sharp at 1x and at 2x. With `interactive`, a touch that ends clears the pointer target (`pointerup`, `pointercancel`).
+
 ## 4. Props
 
 | Prop | Default | Notes |

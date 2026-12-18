@@ -45,13 +45,15 @@ The font must be monospaced (or have fixed character cells). Each glyph then tak
 |---|---|
 | `change` (default) | Every time `value` changes after the first render. |
 | `mount` | On first render, then on every change. |
-| `hover` | When a mouse enters. Touch never plays it. Changes to `value` swap at once. |
+| `hover` | When a mouse enters the label, or the nearest link, button or `summary` it sits in. Touch never plays it. Changes to `value` swap at once. |
 | `inView` | Once, the first time the label is on screen, then on every change. |
 
 ### Reduced motion
 No scramble: the text swaps at once.
 
 ---
+
+In a hidden tab the scramble is skipped and the new text shows at once.
 
 ## 3. Accessibility
 

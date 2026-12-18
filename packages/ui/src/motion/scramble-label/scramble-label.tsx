@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@helvane/core";
-import { type ComponentProps, type PointerEvent, useEffect, useLayoutEffect, useRef } from "react";
+import { type ComponentProps, type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useRef } from "react";
 
 /* ─────────────────────────────────────────────────────────────────────────
  * Types
@@ -20,7 +20,7 @@ export interface ScrambleLabelProps extends Omit<ComponentProps<"span">, "childr
    * What starts a scramble:
    * - `"change"` (default): every time `value` changes after the first render.
    * - `"mount"`: once, on first render, and on every change after.
-   * - `"hover"`: each time a mouse enters. Changes to `value` swap at once.
+   * - `"hover"`: each time a mouse enters the label, or the link or button it sits in. Changes to `value` swap at once.
    * - `"inView"`: once, the first time the label scrolls into view, and on every change after.
    */
   trigger?: ScrambleTrigger;
@@ -76,8 +76,10 @@ export function ScrambleLabel({
     const root = rootRef.current;
     if (!node || !root) return;
     stop();
-    if (prefersReducedMotion()) {
+    // Nobody sees a scramble in a hidden tab: show the result.
+    if (prefersReducedMotion() || document.hidden) {
       node.nodeValue = to;
+      root.dataset.state = "idle";
       return;
     }
 
@@ -156,10 +158,26 @@ export function ScrambleLabel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trigger]);
 
+  // hover: a label inside a link or a button plays when the mouse enters that control, not only the text.
+  const valueRef = useRef(value);
+  valueRef.current = value;
+  useEffect(() => {
+    if (trigger !== "hover") return;
+    const host = rootRef.current?.parentElement?.closest<HTMLElement>("a, button, [role=button], summary");
+    if (!host) return;
+    const enter = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || rafRef.current) return;
+      play(valueRef.current, valueRef.current);
+    };
+    host.addEventListener("pointerenter", enter);
+    return () => host.removeEventListener("pointerenter", enter);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trigger]);
+
   // Leave the real text in place if the component unmounts mid-scramble.
   useEffect(() => stop, []);
 
-  function handlePointerEnter(event: PointerEvent<HTMLSpanElement>) {
+  function handlePointerEnter(event: ReactPointerEvent<HTMLSpanElement>) {
     onPointerEnter?.(event);
     // Touch has no hover: a tap would fire this, so only a mouse plays it.
     if (trigger !== "hover" || event.pointerType !== "mouse" || rafRef.current) return;

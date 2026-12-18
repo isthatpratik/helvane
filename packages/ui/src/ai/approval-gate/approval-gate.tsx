@@ -1,7 +1,6 @@
 "use client";
 
-import { cn, DURATION, EASE_STANDARD } from "@helvane/core";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { cn } from "@helvane/core";
 import {
   type ComponentProps,
   type KeyboardEvent,
@@ -73,12 +72,25 @@ const HOLD = {
   hint: 1600,
 } as const;
 
-/** Content swap between the pending card and the resolved summary. */
-const SWAP = {
-  enter: { opacity: 1, y: 0, transition: { duration: DURATION.base, ease: EASE_STANDARD } },
-  exit: { opacity: 0, y: -4, transition: { duration: DURATION.fast, ease: EASE_STANDARD } },
-  initial: { opacity: 0, y: 4 },
-} as const;
+/**
+ * The card has two stacked rows: the pending body and the resolved summary.
+ * Both stay mounted. A decision collapses one row and opens the other.
+ *
+ * `grid-template-rows` (a height change) animates here on purpose: the card
+ * gets shorter after a decision, and without the tween everything below it
+ * would jump in one step. The user caused the change, so the move is expected.
+ * It is a CSS transition, so a new decision (or a reset) can interrupt it
+ * mid-way and it retargets from where it is. The content swap itself only
+ * uses opacity and translate. The row that leaves fades faster (150ms) than
+ * the row that arrives (200ms, after a 100ms delay).
+ */
+const ROW =
+  "grid transition-[grid-template-rows] duration-300 ease-standard motion-reduce:transition-none data-[shown=false]:grid-rows-[0fr] data-[shown=true]:grid-rows-[1fr]";
+const ROW_BODY = cn(
+  "min-h-0 overflow-hidden transition-[opacity,translate] ease-standard motion-reduce:transition-none",
+  "group-data-[shown=false]/row:-translate-y-1 group-data-[shown=false]/row:opacity-0 group-data-[shown=false]/row:duration-150",
+  "group-data-[shown=true]/row:delay-100 group-data-[shown=true]/row:duration-200",
+);
 
 const MARKER: Record<ApprovalLine["kind"], { glyph: string; spoken: string; className: string }> = {
   add: { glyph: "+", spoken: "Added: ", className: "bg-tone-success-fill [&>[data-marker]]:text-tone-success-fg" },
@@ -112,10 +124,22 @@ export function ApprovalGate({
   const summaryRef = useRef<HTMLDivElement>(null);
   const focusSummary = useRef(false);
   const titleId = useId();
+  const pending = current === "pending";
+  const [lastDecision, setLastDecision] = useState<Exclude<ApprovalStatus, "pending">>(
+    current === "pending" ? "approved" : current,
+  );
+  if (current !== "pending" && current !== lastDecision) setLastDecision(current);
+
+  // The actions become inert after a decision. If focus was on one, move it to the summary.
+  useEffect(() => {
+    if (pending || !focusSummary.current) return;
+    focusSummary.current = false;
+    summaryRef.current?.focus({ preventScroll: true });
+  }, [pending]);
 
   const resolve = useCallback(
     (next: ApprovalStatus) => {
-      // If focus was on an action, it would be lost when the actions unmount: move it to the summary.
+      // If focus was on an action, it would be lost when the actions go inert: move it to the summary.
       focusSummary.current = !!rootRef.current?.contains(document.activeElement);
       if (status === undefined) setInner(next);
       onStatusChange?.(next);
@@ -125,67 +149,63 @@ export function ApprovalGate({
   );
 
   return (
-    <MotionConfig reducedMotion="user">
-      <section
-        ref={rootRef}
-        aria-labelledby={titleId}
-        data-slot="approval-gate"
-        data-state={current}
-        className={cn("w-full max-w-120 rounded-card border border-border bg-surface", className)}
-        {...props}
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          {current === "pending" ? (
-            <motion.div key="pending" initial={SWAP.initial} animate={SWAP.enter} exit={SWAP.exit} className="p-4">
-              <header data-slot="approval-gate-header" className="flex items-center gap-2 text-fg-subtle">
-                <span aria-hidden className="inline-flex shrink-0 text-tone-accent-fg">
-                  <ShieldCheck size={14} />
-                </span>
-                <span className="label-mono">{agentName} needs approval</span>
-              </header>
+    <section
+      ref={rootRef}
+      aria-labelledby={titleId}
+      data-slot="approval-gate"
+      data-state={current}
+      className={cn("w-full max-w-120 rounded-card border border-border bg-surface", className)}
+      {...props}
+    >
+      <div data-slot="approval-gate-pending" data-shown={pending} inert={!pending} aria-hidden={!pending} className={cn(ROW, "group/row")}>
+        <div className={ROW_BODY}>
+          <div className="p-4">
+            <header data-slot="approval-gate-header" className="flex items-center gap-2 text-fg-subtle">
+              <span aria-hidden className="inline-flex shrink-0 text-tone-accent-fg">
+                <ShieldCheck size={14} />
+              </span>
+              <span className="label-mono">{agentName} needs approval</span>
+            </header>
 
-              <h3 id={titleId} data-slot="approval-gate-title" className="title-4 mt-3 text-fg">
-                {title}
-              </h3>
-              {reason && (
-                <p data-slot="approval-gate-reason" className="body-6 mt-1 text-pretty text-fg-muted">
-                  {reason}
-                </p>
-              )}
+            <h3 id={pending ? titleId : undefined} data-slot="approval-gate-title" className="title-4 mt-3 text-balance text-fg">
+              {title}
+            </h3>
+            {reason && (
+              <p data-slot="approval-gate-reason" className="body-6 mt-1 text-pretty text-fg-muted">
+                {reason}
+              </p>
+            )}
 
-              {preview && preview.lines.length > 0 && <Preview preview={preview} />}
+            {preview && preview.lines.length > 0 && <Preview preview={preview} />}
 
-              <ApprovalActions
-                holdDuration={Math.max(holdDuration, HOLD.min)}
-                approveLabel={approveLabel}
-                rejectLabel={rejectLabel}
-                onApprove={() => resolve("approved")}
-                onReject={() => resolve("rejected")}
-              />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="resolved"
-              initial={SWAP.initial}
-              animate={SWAP.enter}
-              exit={SWAP.exit}
-              onAnimationStart={() => {
-                if (!focusSummary.current) return;
-                focusSummary.current = false;
-                summaryRef.current?.focus({ preventScroll: true });
-              }}
-            >
-              <ResolvedSummary ref={summaryRef} titleId={titleId} title={title} status={current} />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Announce only what the user decided. */}
-        <div role="status" className="sr-only">
-          {announcement}
+            <ApprovalActions
+              holdDuration={Math.max(holdDuration, HOLD.min)}
+              approveLabel={approveLabel}
+              rejectLabel={rejectLabel}
+              onApprove={() => resolve("approved")}
+              onReject={() => resolve("rejected")}
+            />
+          </div>
         </div>
-      </section>
-    </MotionConfig>
+      </div>
+
+      <div data-slot="approval-gate-resolved" data-shown={!pending} inert={pending} aria-hidden={pending} className={cn(ROW, "group/row")}>
+        <div className={ROW_BODY}>
+          <ResolvedSummary
+            ref={summaryRef}
+            titleId={pending ? undefined : titleId}
+            title={title}
+            // While the summary collapses on a reset, it keeps the decision it showed.
+            status={current === "pending" ? lastDecision : current}
+          />
+        </div>
+      </div>
+
+      {/* Announce only what the user decided. */}
+      <div role="status" className="sr-only">
+        {announcement}
+      </div>
+    </section>
   );
 }
 
@@ -198,7 +218,8 @@ function Preview({ preview }: { preview: ApprovalPreview }) {
   return (
     <figure
       data-slot="approval-gate-preview"
-      className="mt-3 overflow-hidden rounded-container border border-border bg-surface-raised"
+      // Inside a 16px card with 16px padding, the nested surface takes the smaller control radius.
+      className="mt-3 overflow-hidden rounded-control border border-border bg-surface-raised"
     >
       {preview.label && (
         <figcaption
@@ -335,7 +356,7 @@ function ApprovalActions({
         id={hintId}
         data-slot="approval-gate-hint"
         className={cn(
-          "caption-5 mr-auto text-fg-subtle transition-colors duration-150 ease-standard",
+          "caption-5 mr-auto text-fg-subtle transition-[color] duration-150 ease-standard",
           hint && "text-fg",
         )}
       >
@@ -352,9 +373,9 @@ function ApprovalActions({
         data-slot="approval-gate-reject"
         onClick={onReject}
         className={cn(
-          "caption-4 h-8 rounded-control border border-border-strong px-3 text-fg-muted outline-none",
-          "transition-[background-color,color,transform] duration-150 ease-standard",
-          "hover:bg-tone-neutral-fill hover:text-fg active:scale-[0.97]",
+          "caption-4 h-8 pointer-coarse:h-11 rounded-control border border-border-strong px-3 text-fg-muted outline-none",
+          "transition-[background-color,color,scale] duration-150 ease-standard",
+          "hover:bg-tone-neutral-fill hover:text-fg active:scale-[0.96]",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
         )}
       >
@@ -379,8 +400,9 @@ function ApprovalActions({
         onClick={onClick}
         onContextMenu={(event) => event.preventDefault()}
         className={cn(
-          "caption-4 relative isolate h-8 touch-manipulation overflow-hidden rounded-control bg-accent px-3 text-on-accent outline-none select-none",
-          "transition-transform duration-150 ease-standard active:scale-[0.97]",
+          // The primary action is the inverted ink fill. The accent only marks the hold timer.
+          "caption-4 relative isolate h-8 pointer-coarse:h-11 touch-manipulation overflow-hidden rounded-control bg-fg px-3 text-bg outline-none select-none",
+          "transition-[scale] duration-150 ease-standard active:scale-[0.96]",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
         )}
       >
@@ -388,7 +410,7 @@ function ApprovalActions({
         <span
           aria-hidden
           data-slot="approval-gate-fill"
-          className="absolute inset-0 -z-10 origin-left bg-surface/35"
+          className="absolute inset-0 -z-10 origin-left border-accent border-b-2 bg-bg/20"
           style={{
             transform: holding ? "scaleX(1)" : "scaleX(0)",
             transition: `transform ${holding ? holdDuration : HOLD.retract}ms ${holding ? "linear" : "var(--ease-standard)"}`,
@@ -416,7 +438,7 @@ function ResolvedSummary({
   status,
 }: {
   ref: Ref<HTMLDivElement>;
-  titleId: string;
+  titleId: string | undefined;
   title: string;
   status: Exclude<ApprovalStatus, "pending">;
 }) {
@@ -427,7 +449,7 @@ function ResolvedSummary({
       ref={ref}
       tabIndex={-1}
       data-slot="approval-gate-summary"
-      className="flex items-center gap-2 rounded-card px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex items-center gap-2 rounded-card px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <span
         aria-hidden
