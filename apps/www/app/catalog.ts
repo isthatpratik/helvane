@@ -36,8 +36,20 @@ export const CATALOG: CatalogItem[] = [
   { slug: "plan-matrix", name: "Plan Matrix", category: "blocks", summary: "Pricing plans and a comparison table that can show only what differs." },
   { slug: "ruled-hero", name: "Ruled Hero", category: "blocks", summary: "A hero on a hairline grid with ruler ticks, for a product shown as it is." },
   { slug: "index-footer", name: "Index Footer", category: "blocks", summary: "A large-type footer with a link index, a status line and a dot band." },
+  { slug: "feature-bento", name: "Feature Bento", category: "blocks", summary: "A ruled grid of feature cells in mixed widths, with no floating cards." },
+  { slug: "logo-rail", name: "Logo Rail", category: "blocks", summary: "A used-by strip: a still grid, or a slow marquee you can pause." },
+  { slug: "stat-band", name: "Stat Band", category: "blocks", summary: "Large figures on hairlines that count up once when they scroll into view." },
+  { slug: "faq-list", name: "FAQ List", category: "blocks", summary: "Questions on native details, one open at a time, with a smooth open." },
+  { slug: "cta-band", name: "CTA Band", category: "blocks", summary: "A closing call to action on a hairline grid or a dot field." },
+  { slug: "quote-wall", name: "Quote Wall", category: "blocks", summary: "Short customer quotes in a ruled grid, each with a dot portrait." },
   { slug: "metric-delta", name: "Metric Delta", category: "charts", summary: "A KPI with its change, its range and a sparkline against last period." },
   { slug: "gapped-donut", name: "Gapped Donut", category: "charts", summary: "Part to whole, with a legend you can walk with the arrow keys." },
+  { slug: "capsule-bars", name: "Capsule Bars", category: "charts", summary: "Capsule columns on faint tracks with one highlighted value." },
+  { slug: "tick-meter", name: "Tick Meter", category: "charts", summary: "Usage rows drawn as thin ticks against a limit." },
+  { slug: "dot-waffle", name: "Dot Waffle", category: "charts", summary: "Part to whole as a 10 × 10 dot grid with a legend." },
+  { slug: "split-bar", name: "Split Bar", category: "charts", summary: "One gapped bar with a legend table of value and share." },
+  { slug: "arc-gauge", name: "Arc Gauge", category: "charts", summary: "A half-circle gauge with gapped segments and a tweened value." },
+  { slug: "activity-grid", name: "Activity Grid", category: "charts", summary: "A weeks by days heat grid in steps of one tone." },
 ];
 
 export const REPO_URL = "https://github.com/isthatpratik/helvane";

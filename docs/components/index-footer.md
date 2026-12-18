@@ -26,7 +26,7 @@ Tessel builds a live preview …    PRODUCT      DEVELOPERS   COMPANY   COMMUNIT
 |---|---|
 | `index-footer` | `<footer>`, a size container. |
 | `index-footer-index` | One column narrow; 1 : 2 split at `@3xl`. Link grid: 2 columns, 3 at `@xl`, 4 at `@5xl`. |
-| `index-footer-column` | Heading in `label-mono` `fg-subtle`. Links `body-6` `fg-muted`, hover `fg`. |
+| `index-footer-column` | Heading in `label-mono` `fg-subtle`. Links `body-6` `fg-muted`, hover `fg`. On touch each link is 44px high. |
 | `index-footer-badge` | `label-mono` on `tone-accent-fill`. |
 | `index-footer-dots` | `bg-dots` (cell `dotSize`, default 6px) with a CSS mask that fades it in from the top. |
 | `index-footer-wordmark` | Weight 300, `tracking-tighter`, `leading-none`. Size `clamp(4rem, 24cqi, 16rem)`: it follows the footer width, not the viewport. `aria-hidden`. |
@@ -35,7 +35,7 @@ Tessel builds a live preview …    PRODUCT      DEVELOPERS   COMPANY   COMMUNIT
 
 ## 2. Motion
 
-Link colour 300ms `ease-standard`. Nothing else moves.
+Link colour 200ms `ease-standard`. The arrow of an external link moves 2px up and right on hover. The status dot has a slow ring while the tone is `success`; `motion-reduce` hides the ring and removes the transitions.
 
 ## 3. Accessibility
 

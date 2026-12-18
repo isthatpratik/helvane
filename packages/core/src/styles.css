@@ -8,7 +8,10 @@
 
 /* ── Semantic colour tokens ─────────────────────────────────────────── */
 
-:root {
+/* `.light` and `[data-theme="light"]` let a light island sit inside a dark page. */
+:root,
+.light,
+[data-theme="light"] {
   color-scheme: light;
 
   /* Paper: a warm off-white page with lighter cards on it. */

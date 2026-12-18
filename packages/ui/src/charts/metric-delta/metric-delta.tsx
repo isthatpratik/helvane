@@ -2,7 +2,7 @@
 
 import { cn } from "@helvane/core";
 import { ArrowDownRight, ArrowUpRight, CircleAlert, Minus } from "runeicons-react";
-import { type ComponentProps, type PointerEvent, useId, useMemo, useState } from "react";
+import { type ComponentProps, type KeyboardEvent, type PointerEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 /* ─────────────────────────────────────────────────────────────────────────
  * Types
@@ -114,14 +114,14 @@ export function MetricDelta({
       role="group"
       aria-labelledby={`${id}-label`}
       aria-busy={state === "loading" || undefined}
-      className={cn("flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-5", className)}
+      className={cn("relative flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-5", className)}
       {...props}
     >
       <p id={`${id}-label`} data-slot="metric-delta-label" className="caption-4 text-fg-muted">
         {label}
       </p>
 
-      {state === "loading" && <Skeleton />}
+      {state === "loading" && <Skeleton sparkline={value === null || Boolean(series && series.length > 1)} />}
 
       {state === "empty" && (
         <div data-slot="metric-delta-empty" className="flex min-h-24 flex-col justify-end gap-1">
@@ -144,7 +144,7 @@ export function MetricDelta({
             <button
               type="button"
               onClick={onRetry}
-              className="caption-4 h-7 self-start rounded-control border border-border-strong px-2.5 text-fg outline-none transition-[background-color,transform] duration-300 ease-standard hover:bg-tone-neutral-fill focus-visible:ring-2 focus-visible:ring-ring active:scale-98 motion-reduce:transition-none"
+              className="caption-4 relative h-7 self-start rounded-control after:absolute after:inset-x-0 after:-inset-y-1.5 border border-border-strong px-2.5 text-fg outline-none transition-[background-color,scale] duration-200 ease-standard hover:bg-tone-neutral-fill focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96] pointer-coarse:h-11 pointer-coarse:px-3.5 motion-reduce:transition-none"
             >
               Try again
             </button>
@@ -156,7 +156,7 @@ export function MetricDelta({
         <>
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <p data-slot="metric-delta-value" className="display-3 text-fg tabular-nums">
-              {fmt.format(value)}
+              <TweenedNumber value={value} format={fmt} duration={500} />
             </p>
             {rangeText && (
               <p data-slot="metric-delta-range" className="caption-5 font-mono text-fg-subtle tabular-nums">
@@ -192,16 +192,62 @@ export function MetricDelta({
  * Parts
  * ───────────────────────────────────────────────────────────────────────── */
 
-function Skeleton() {
+/** Each row has the height of the part it stands in for, so nothing moves when the data arrives. */
+function Skeleton({ sparkline }: { sparkline: boolean }) {
   return (
-    <div data-slot="metric-delta-skeleton" aria-hidden className="flex flex-col gap-3 motion-safe:animate-pulse">
-      <span className="h-8 w-32 rounded-inner bg-fg-faint" />
-      <span className="h-4 w-40 rounded-inner bg-fg-faint" />
-      <span className="h-12 w-full rounded-inner bg-tone-neutral-fill" />
+    <div data-slot="metric-delta-skeleton" className="flex flex-col gap-3 motion-safe:animate-pulse">
+      <span aria-hidden className="display-3 flex h-[1.2em] items-center">
+        <span className="h-6 w-32 rounded-inner bg-fg-faint" />
+      </span>
+      <span aria-hidden className="flex h-5 items-center">
+        <span className="h-3 w-40 rounded-inner bg-fg-faint" />
+      </span>
+      {sparkline && <span aria-hidden className="h-17 w-full rounded-control bg-tone-neutral-fill" />}
       <span className="sr-only">Loading</span>
     </div>
   );
 }
+
+/** Close to `ease-standard`: fast start, long settle. */
+const easeOut = (t: number) => 1 - (1 - t) ** 4;
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * A number that rolls to its new value. It writes to the text node directly (no React state per frame),
+ * starts from the value on screen so changes can interrupt each other, and cuts to the end under reduced motion.
+ */
+function TweenedNumber({ value, format, duration }: { value: number; format: Intl.NumberFormat; duration: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const shown = useRef(value);
+
+  useIsoLayoutEffect(() => {
+    const node = ref.current?.firstChild;
+    if (!node) return;
+    const from = shown.current;
+    if (from === value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      shown.current = value;
+      node.nodeValue = format.format(value);
+      return;
+    }
+    // Keep whole numbers whole while the number rolls.
+    const whole = Number.isInteger(from) && Number.isInteger(value);
+    const start = performance.now();
+    let frame = 0;
+    node.nodeValue = format.format(from);
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const v = from + (value - from) * easeOut(t);
+      shown.current = t === 1 ? value : whole ? Math.round(v) : v;
+      node.nodeValue = format.format(shown.current);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value, format, duration]);
+
+  return <span ref={ref}>{format.format(value)}</span>;
+}
+
 
 function Sparkline({
   series,
@@ -239,20 +285,40 @@ function Sparkline({
     setHover(Math.min(last, Math.max(0, i)));
   }
 
+  // Arrow keys step through the points, so the readout is not pointer-only.
+  function onKey(e: KeyboardEvent<HTMLDivElement>) {
+    const at = hover ?? last;
+    const map: Record<string, number> = { ArrowLeft: at - 1, ArrowDown: at - 1, ArrowRight: at + 1, ArrowUp: at + 1, Home: 0, End: last };
+    const next = map[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    setHover(Math.min(last, Math.max(0, next)));
+  }
+
   const summary = `${label} trend: from ${format.format(series[0] ?? 0)} to ${format.format(series[last] ?? 0)} over ${series.length} points${
     comparison ? ", with the comparison period as a faint line" : ""
   }.`;
 
   return (
     <div data-slot="metric-delta-sparkline" className="flex flex-col gap-1">
+      <p className="sr-only">{summary}</p>
+      {/* A slider: the pointer or the arrow keys pick a point. `touch-pan-y` keeps page scroll working on phones. */}
       <div
-        className="relative h-12 touch-none"
+        role="slider"
+        tabIndex={0}
+        aria-label={`${label}: point in the trend`}
+        aria-valuemin={0}
+        aria-valuemax={last}
+        aria-valuenow={active}
+        aria-valuetext={`${labels?.[active] ?? `Point ${active + 1}`}: ${format.format(activeValue)}`}
+        className="relative h-12 touch-pan-y rounded-inner outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
         onPointerMove={onMove}
         onPointerLeave={() => setHover(null)}
+        onKeyDown={onKey}
+        onBlur={() => setHover(null)}
       >
         <svg
-          role="img"
-          aria-label={summary}
+          aria-hidden
           viewBox={`0 0 ${SPARK.width} ${SPARK.height}`}
           preserveAspectRatio="none"
           className="absolute inset-0 size-full overflow-visible"
@@ -280,13 +346,16 @@ function Sparkline({
             vectorEffect="non-scaling-stroke"
           />
         </svg>
-        {hover !== null && (
-          <span
-            aria-hidden
-            className="absolute inset-y-0 w-px bg-border-strong"
-            style={{ left: `${(x(hover) / SPARK.width) * 100}%` }}
-          />
-        )}
+        {/* The crosshair stays mounted and fades, so it never pops. It follows the pointer with no delay. */}
+        <span
+          aria-hidden
+          data-slot="metric-delta-crosshair"
+          className={cn(
+            "absolute inset-y-0 w-px bg-border-strong transition-opacity ease-standard motion-reduce:transition-none",
+            hover !== null ? "opacity-100 duration-150" : "opacity-0 duration-100",
+          )}
+          style={{ left: `${(x(active) / SPARK.width) * 100}%` }}
+        />
         {/* The point is HTML so it stays round while the SVG stretches. */}
         <span
           aria-hidden

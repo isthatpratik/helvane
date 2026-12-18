@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@helvane/core";
-import { type ComponentProps, type KeyboardEvent, useId, useMemo, useRef, useState } from "react";
+import { type ComponentProps, type KeyboardEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 /* ─────────────────────────────────────────────────────────────────────────
  * Types
@@ -147,7 +147,8 @@ export function GappedDonut({
   const legendRef = useRef<HTMLUListElement>(null);
 
   const fmt = useMemo(() => new Intl.NumberFormat(locale, format), [locale, format]);
-  const pct = useMemo(() => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }), [locale]);
+  // One fixed decimal, so the share column lines up.
+  const pct = useMemo(() => new Intl.NumberFormat(locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }), [locale]);
 
   const { slices, total } = useMemo(() => {
     const cap = Math.min(6, Math.max(1, maxCategories));
@@ -212,7 +213,7 @@ export function GappedDonut({
       className={cn("@container relative flex flex-col gap-5", className)}
       {...props}
     >
-      <p id={`${id}-title`} data-slot="gapped-donut-title" className="title-4">
+      <p id={`${id}-title`} data-slot="gapped-donut-title" className="title-4 text-balance">
         {title}
       </p>
 
@@ -249,7 +250,10 @@ export function GappedDonut({
             })}
           </svg>
           <div data-slot="gapped-donut-center" className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-0.5 text-center">
-            <span className="display-3 text-fg tabular-nums">{fmt.format(activeSlice ? activeSlice.value : total)}</span>
+            {/* The number rolls between the total and a slice. Short, because hover can change it often. */}
+            <span data-slot="gapped-donut-value" className="display-3 text-fg tabular-nums">
+              <TweenedNumber value={activeSlice ? activeSlice.value : total} format={fmt} duration={220} />
+            </span>
             <span className="caption-5 max-w-3/5 truncate text-fg-muted">
               {activeSlice ? `${activeSlice.label} · ${pct.format(activeSlice.share)}` : totalLabel}
             </span>
@@ -262,7 +266,7 @@ export function GappedDonut({
           data-slot="gapped-donut-legend"
           aria-label={`${title}: categories`}
           onKeyDown={onLegendKey}
-          className="flex w-full min-w-0 flex-col gap-0.5"
+          className="-mx-2 flex min-w-0 flex-col gap-0.5 self-stretch @md:mx-0 @md:flex-1"
         >
           {slices.map((s) => (
             <li key={s.id}>
@@ -277,9 +281,9 @@ export function GappedDonut({
                 onBlur={() => setPreview(null)}
                 onClick={() => togglePin(s.id)}
                 className={cn(
-                  "body-6 flex w-full items-center gap-3 rounded-control px-2 py-1.5 text-left outline-none",
-                  "transition-[background-color,opacity] duration-300 ease-standard motion-reduce:transition-none",
-                  "hover:bg-tone-neutral-fill focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-tone-neutral-fill",
+                  "body-6 flex w-full items-center gap-3 rounded-control px-2 py-1.5 text-left outline-none pointer-coarse:min-h-11",
+                  "transition-[background-color,opacity,scale] duration-200 ease-standard motion-reduce:transition-none",
+                  "hover:bg-tone-neutral-fill focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] aria-pressed:bg-tone-neutral-fill",
                   active !== null && active !== s.id && "opacity-50",
                 )}
               >
@@ -328,6 +332,46 @@ export function GappedDonut({
 /* ─────────────────────────────────────────────────────────────────────────
  * Parts
  * ───────────────────────────────────────────────────────────────────────── */
+
+/** Close to `ease-standard`: fast start, long settle. */
+const easeOut = (t: number) => 1 - (1 - t) ** 4;
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * A number that rolls to its new value. It writes to the text node directly (no React state per frame),
+ * starts from the value on screen so changes can interrupt each other, and cuts to the end under reduced motion.
+ */
+function TweenedNumber({ value, format, duration }: { value: number; format: Intl.NumberFormat; duration: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const shown = useRef(value);
+
+  useIsoLayoutEffect(() => {
+    const node = ref.current?.firstChild;
+    if (!node) return;
+    const from = shown.current;
+    if (from === value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      shown.current = value;
+      node.nodeValue = format.format(value);
+      return;
+    }
+    // Keep whole numbers whole while the number rolls.
+    const whole = Number.isInteger(from) && Number.isInteger(value);
+    const start = performance.now();
+    let frame = 0;
+    node.nodeValue = format.format(from);
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const v = from + (value - from) * easeOut(t);
+      shown.current = t === 1 ? value : whole ? Math.round(v) : v;
+      node.nodeValue = format.format(shown.current);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value, format, duration]);
+
+  return <span ref={ref}>{format.format(value)}</span>;
+}
 
 function Swatch({ color, other }: { color: string; other: boolean }) {
   if (other) {

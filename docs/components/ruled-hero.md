@@ -29,19 +29,19 @@ A hero section on a hairline grid, framed like a cutting mat: small ticks every 
 | Part (`data-slot`) | Spec |
 |---|---|
 | `ruled-hero` | `<section>`, a size container (`@container`). Sets `--hv-grid-size` from `cell`. |
-| `ruled-hero-frame` | 3 × 3 CSS grid: rulers and corners around the body. Hairline `border-border` top and bottom. |
+| `ruled-hero-frame` | 3 × 3 CSS grid: rulers and corners around the body. Hairline `border-border` top and bottom. Under `@xl` the side rulers are hidden and their columns close, so the copy gets the full width. |
 | `ruled-hero-ruler` | Ticks are two repeating gradients (minor `fg-subtle` 4px every cell, major `fg-muted` 9px every 4th cell). Numbers are 9px Geist Mono in `fg-subtle`, one per major tick. The strip clips numbers that do not fit. `aria-hidden`. |
 | `ruled-hero-body` | `bg-grid` at `cell` px. Padding is whole cells: 1 × 2 cells narrow, 2 × 3 cells at `@3xl`, so text lines up with the grid. |
 | `ruled-hero-eyebrow` | `label-mono`, `fg-muted`, with a 6px accent dot (the only accent on the block). |
 | `ruled-hero-title` | `display-2`, then `display-1` at `@3xl`. Weight 400. The second line is `fg-muted`: hierarchy from tone, never bold. Max width 680px. |
 | `ruled-hero-description` | `body-5`, `fg-muted`, `text-pretty`, max width 560px. |
-| `ruled-hero-primary` | Real `<a>`. Inverted ink fill: `bg-fg text-bg`, 40px high, `rounded-control`. Not the accent. |
-| `ruled-hero-secondary` | Real `<a>`. Ghost: `border-border-strong`, hover `bg-tone-neutral-fill`. |
+| `ruled-hero-primary` | Real `<a>`. Inverted ink fill: `bg-fg text-bg`, 40px high (44px on touch), `rounded-control`. Not the accent. With an icon, the icon side has 2px less padding. |
+| `ruled-hero-secondary` | Real `<a>`. Ghost: `border-border-strong` on a solid `bg` fill, so grid lines do not cross the label. Hover `surface-raised`. |
 | `ruled-hero-visual` | Slot for product UI. The demo draws a preview-deploys panel with tokens only. |
 
 ## 2. Motion
 
-None on the block itself. CTAs change colour over 300ms (`ease-standard`) and press to 98%. `motion-reduce` removes the transition.
+None on the block itself. CTAs change colour over 200ms (`ease-standard`) and press to 96%. A CTA icon moves 2px right on hover. These are CSS transitions, so they reverse mid-way. `motion-reduce` removes them.
 
 ## 3. Accessibility
 

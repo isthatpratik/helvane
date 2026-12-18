@@ -198,7 +198,7 @@ export function PlanMatrix({
             data-slot="plan-matrix-plan"
             data-recommended={plan.recommended ? "" : undefined}
             className={cn(
-              "relative flex flex-col gap-4 rounded-card border p-6 @3xl:mx-1.5",
+              "relative flex flex-col gap-4 rounded-card border bg-surface p-6 @3xl:mx-1.5",
               plan.recommended ? "border-accent" : "border-border",
             )}
           >
@@ -212,15 +212,16 @@ export function PlanMatrix({
                 </span>
               )}
             </div>
-            <p data-slot="plan-matrix-price" className="flex flex-wrap items-baseline gap-x-2">
-              <span className="display-3 tabular-nums">{priceOf(plan)}</span>
-              {plan.price[billing] !== null && (
-                <span className="caption-5 text-fg-muted">
-                  {plan.priceUnit ?? "per month"}
-                  {billing === "yearly" && (plan.price.yearly ?? 0) > 0 && ", billed yearly"}
-                </span>
-              )}
-            </p>
+            <div data-slot="plan-matrix-price" className="flex flex-col gap-1">
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="display-3 tabular-nums">{priceOf(plan)}</span>
+                {plan.price[billing] !== null && <span className="caption-5 text-fg-muted">{plan.priceUnit ?? "per month"}</span>}
+              </p>
+              {/* This line always takes its row, also when it is empty, so the card keeps its height when billing changes. */}
+              <p data-slot="plan-matrix-billing-note" className="caption-5 min-h-4 text-fg-subtle">
+                {(plan.price[billing] ?? 0) > 0 && (billing === "yearly" ? "Billed yearly" : "Billed monthly")}
+              </p>
+            </div>
             {plan.description && (
               <p data-slot="plan-matrix-description" className="body-6 text-pretty text-fg-muted">
                 {plan.description}
@@ -292,7 +293,7 @@ export function PlanMatrix({
               </th>
             </tr>
             {group.rows.map((row) => (
-              <tr key={row.id} data-slot="plan-matrix-row" className="transition-colors duration-300 ease-standard hover:bg-tone-neutral-fill">
+              <tr key={row.id} data-slot="plan-matrix-row" className="transition-[background-color] duration-200 ease-standard hover:bg-tone-neutral-fill motion-reduce:transition-none">
                 <th scope="row" className="border-border border-b px-4 py-3 text-left align-top font-normal">
                   <span className="body-6 block">{row.label}</span>
                   {row.hint && <span className="caption-5 block text-fg-subtle">{row.hint}</span>}
@@ -348,16 +349,30 @@ function BillingToggle({
     { value: "yearly", label: "Yearly", note: yearlyNote },
   ];
   return (
-    <fieldset data-slot="plan-matrix-billing" className="flex rounded-control border border-border bg-surface-raised p-0.5">
+    <fieldset
+      data-slot="plan-matrix-billing"
+      data-value={value}
+      className="group/billing relative grid grid-cols-2 rounded-control border border-border bg-surface-raised p-0.5"
+    >
       <legend className="sr-only">Billing period</legend>
+      {/* Thumb radius = track radius (8px) minus track padding (2px), so the corners are concentric.
+          One thumb slides between two equal segments. It is a CSS transition on `translate`, so a second
+          click mid-way turns it round from where it is. The radios stay enabled the whole time. */}
+      <span
+        aria-hidden
+        data-slot="plan-matrix-billing-thumb"
+        className={cn(
+          "pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-[calc(var(--radius-control)-2px)] bg-surface shadow-card",
+          "transition-[translate] duration-200 ease-standard group-data-[value=yearly]/billing:translate-x-full motion-reduce:transition-none",
+        )}
+      />
       {options.map((o) => (
         <label
           key={o.value}
           data-state={value === o.value ? "checked" : "unchecked"}
           className={cn(
-            "caption-4 flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-3 text-fg-muted",
-            "transition-colors duration-300 ease-standard hover:text-fg",
-            "has-checked:bg-surface has-checked:text-fg has-checked:shadow-card",
+            "caption-4 relative flex h-8 pointer-coarse:h-11 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap px-3 text-fg-muted",
+            "rounded-[calc(var(--radius-control)-2px)] transition-[color] duration-200 ease-standard hover:text-fg has-checked:text-fg motion-reduce:transition-none",
             "has-focus-visible:ring-2 has-focus-visible:ring-ring",
           )}
         >
@@ -379,7 +394,10 @@ function BillingToggle({
 
 function DifferencesSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label data-slot="plan-matrix-differences" className="caption-4 flex cursor-pointer items-center gap-2 text-fg-muted">
+    <label
+      data-slot="plan-matrix-differences"
+      className="caption-4 flex min-h-10 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 text-fg-muted transition-[color] duration-200 ease-standard hover:text-fg has-checked:text-fg motion-reduce:transition-none"
+    >
       <input
         type="checkbox"
         role="switch"
@@ -391,13 +409,13 @@ function DifferencesSwitch({ checked, onChange }: { checked: boolean; onChange: 
         aria-hidden
         data-state={checked ? "checked" : "unchecked"}
         className={cn(
-          "relative h-5 w-8 rounded-full border border-border-strong bg-tone-neutral-fill transition-colors duration-300 ease-standard",
+          "relative h-5 w-8 shrink-0 rounded-full border border-border-strong bg-tone-neutral-fill transition-[background-color,border-color] duration-200 ease-standard motion-reduce:transition-none",
           "peer-checked:border-transparent peer-checked:bg-fg peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
         )}
       >
         <span
           className={cn(
-            "absolute top-0.5 left-0.5 size-3.5 rounded-full bg-fg-subtle transition-transform duration-300 ease-standard motion-reduce:transition-none",
+            "absolute top-0.5 left-0.5 size-3.5 rounded-full bg-fg-subtle transition-[translate,background-color] duration-200 ease-standard motion-reduce:transition-none",
             checked && "translate-x-3 bg-bg",
           )}
         />
@@ -409,12 +427,13 @@ function DifferencesSwitch({ checked, onChange }: { checked: boolean; onChange: 
 
 function PlanCta({ plan, className }: { plan: Plan; className?: string }) {
   const classes = cn(
-    "title-4 inline-flex h-10 w-full items-center justify-center rounded-control px-4",
-    "transition-[background-color,transform] duration-300 ease-standard active:scale-98 motion-reduce:transition-none",
+    "title-4 inline-flex h-10 pointer-coarse:h-11 w-full items-center justify-center rounded-control px-4",
+    // `scale` is its own CSS property in Tailwind 4, so it is named here.
+    "transition-[background-color,scale] duration-200 ease-standard active:scale-[0.96] motion-reduce:transition-none",
     FOCUS,
     plan.recommended
       ? "bg-fg text-bg hover:bg-fg/85"
-      : "border border-border-strong text-fg hover:bg-tone-neutral-fill",
+      : "border border-border-strong text-fg hover:bg-surface-raised",
     className,
   );
   const label = (

@@ -112,19 +112,20 @@ export function RuledHero({
     >
       <div
         data-slot="ruled-hero-frame"
-        className="relative grid border-border border-y"
-        style={{ gridTemplateColumns: `${gutter}px minmax(0, 1fr) ${gutter}px`, gridTemplateRows: `${gutter}px auto ${gutter}px` }}
+        // Under `@xl` the side rulers are hidden and their columns close, so the copy gets the full width.
+        className="relative grid grid-cols-[0px_minmax(0,1fr)_0px] border-border border-y @xl:grid-cols-[var(--hv-ruler)_minmax(0,1fr)_var(--hv-ruler)]"
+        style={{ "--hv-ruler": `${gutter}px`, gridTemplateRows: `${gutter}px auto ${gutter}px` } as CSSProperties}
       >
         {rulers && (
           <>
-            <Corner className="col-start-1 row-start-1 border-r border-b" />
+            <Corner className="col-start-1 row-start-1 border-b @xl:border-r" />
             <Ruler side="top" cell={cell} className="col-start-2 row-start-1 border-b" />
-            <Corner className="col-start-3 row-start-1 border-b border-l" />
-            <Ruler side="left" cell={cell} className="col-start-1 row-start-2 border-r" />
-            <Ruler side="right" cell={cell} className="col-start-3 row-start-2 border-l" />
-            <Corner className="col-start-1 row-start-3 border-t border-r" />
+            <Corner className="col-start-3 row-start-1 border-b @xl:border-l" />
+            <Ruler side="left" cell={cell} className="col-start-1 row-start-2 hidden border-r @xl:block" />
+            <Ruler side="right" cell={cell} className="col-start-3 row-start-2 hidden border-l @xl:block" />
+            <Corner className="col-start-1 row-start-3 border-t @xl:border-r" />
             <Ruler side="bottom" cell={cell} className="col-start-2 row-start-3 border-t" />
-            <Corner className="col-start-3 row-start-3 border-t border-l" />
+            <Corner className="col-start-3 row-start-3 border-t @xl:border-l" />
           </>
         )}
 
@@ -163,7 +164,7 @@ export function RuledHero({
               </p>
             )}
             {(primaryAction || secondaryAction) && (
-              <div data-slot="ruled-hero-actions" className="flex flex-wrap items-center gap-3 pt-2">
+              <div data-slot="ruled-hero-actions" className={cn("flex flex-wrap items-center gap-3 pt-2", centered && "justify-center")}>
                 {primaryAction && <HeroLink action={primaryAction} variant="primary" />}
                 {secondaryAction && <HeroLink action={secondaryAction} variant="ghost" />}
               </div>
@@ -191,17 +192,23 @@ function HeroLink({ action, variant }: { action: RuledHeroAction; variant: "prim
       href={action.href}
       data-slot={variant === "primary" ? "ruled-hero-primary" : "ruled-hero-secondary"}
       className={cn(
-        "title-4 inline-flex h-10 items-center gap-2 rounded-control px-4 outline-none",
-        "transition-[background-color,color,transform] duration-300 ease-standard active:scale-98 motion-reduce:transition-none",
+        "group/btn title-4 inline-flex h-10 pointer-coarse:h-11 items-center justify-center gap-2 rounded-control px-4 outline-none",
+        // `scale` is its own CSS property in Tailwind 4, so it is named here. The press is 200ms and can reverse mid-way.
+        "transition-[background-color,color,scale] duration-200 ease-standard active:scale-[0.96] motion-reduce:transition-none",
+        // A little less padding on the icon side, so the label looks centred.
+        action.icon && "pr-3.5",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
         variant === "primary"
           ? "bg-fg text-bg hover:bg-fg/85"
-          : "border border-border-strong bg-bg/70 text-fg hover:bg-tone-neutral-fill",
+          : "border border-border-strong bg-bg text-fg hover:bg-surface-raised",
       )}
     >
       {action.label}
       {action.icon && (
-        <span aria-hidden className="inline-flex shrink-0 items-center justify-center">
+        <span
+          aria-hidden
+          className="inline-flex shrink-0 items-center justify-center transition-[translate] duration-200 ease-standard group-hover/btn:translate-x-0.5 motion-reduce:transition-none"
+        >
           {action.icon}
         </span>
       )}

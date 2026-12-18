@@ -27,10 +27,10 @@ Concurrent builds 1               4                     Unlimited
 | Part (`data-slot`) | Spec |
 |---|---|
 | `plan-matrix` | `<section>` named by its title, a size container. |
-| `plan-matrix-billing` | `<fieldset>` of two native radios styled as a segmented control. Checked segment: `bg-surface`, `shadow-card`. |
+| `plan-matrix-billing` | `<fieldset>` of two native radios in two equal segments. One thumb (`plan-matrix-billing-thumb`: `bg-surface`, `shadow-card`) slides under the checked segment. Thumb radius = track radius (8px) − track padding (2px). Segments are 32px high, 44px on touch. |
 | `plan-matrix-differences` | Native checkbox with `role="switch"`. Hides rows where all plans have the same value. |
-| `plan-matrix-plan` | Card, `rounded-card`, hairline border. The recommended plan gets `border-accent` and a `label-mono` label in `accent-fg`: no badge fill. Its CTA is the inverted ink fill; others are ghost buttons. |
-| `plan-matrix-price` | `display-3`, tabular numbers, `Intl.NumberFormat` currency. Yearly prices show the monthly equivalent and "billed yearly". |
+| `plan-matrix-plan` | Card, `rounded-card`, `bg-surface`, hairline border. The recommended plan gets `border-accent` and a `label-mono` label in `accent-fg`: no badge fill. Its CTA is the inverted ink fill; others are ghost buttons. |
+| `plan-matrix-price` | `display-3`, tabular numbers, `Intl.NumberFormat` currency. The unit sits on the price's baseline. A second line (`plan-matrix-billing-note`) says "Billed monthly" or "Billed yearly" for paid plans. It always takes its row, so no card changes height when billing changes. |
 | `plan-matrix-table` | Shown at `@3xl` and wider. `table-fixed`, first column 28%. Not inside an overflow box, so `position: sticky` on the header cells sticks to the viewport (`stickyOffset` adds a top offset). |
 | `plan-matrix-group` | One `<tbody>` per group with a `scope="colgroup"` header row in `label-mono`. |
 | `plan-matrix-cell` | `true` = check, `false`/`null` = dash, string = text. Icons always have sr-only text ("Included", "Not included"). The recommended column has a faint accent tint. |
@@ -38,7 +38,7 @@ Concurrent builds 1               4                     Unlimited
 
 ## 2. Motion
 
-Colour changes 300ms `ease-standard`. The switch thumb moves with `transform`. Buttons press to 98%. Prices swap without animation. `motion-reduce` removes the transitions.
+Colour changes 200ms `ease-standard`. The billing thumb slides with `translate` over 200ms. It is a CSS transition, so a second click mid-way turns it round from where it is, and the radios are never disabled. The switch thumb moves the same way. Buttons press to 96%. Prices swap without animation and without layout shift. `motion-reduce` removes the transitions.
 
 ## 3. Accessibility
 

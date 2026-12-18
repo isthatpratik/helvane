@@ -33,13 +33,17 @@ A KPI tile: label, value, period-over-period change, an optional range, and a sp
 
 ## 2. Motion
 
-Only the skeleton pulse (opacity), off under reduced motion. Hover moves the dot and a 1px guide without animation.
+- The value rolls to a new number in 500ms. It writes to the text node (no React state per frame), starts from the value on screen, and cuts to the end under reduced motion.
+- The skeleton pulses (opacity), off under reduced motion. Each skeleton row has the height of the part it stands in for, so the tile keeps its height when the data arrives.
+- Hover or the arrow keys move the dot and a 1px guide with no delay. The guide stays mounted and fades (150ms in, 100ms out).
+- The retry button presses to 0.96.
 
 ## 3. Accessibility
 
 - The change is never colour alone: arrow, sign and sr-only direction word.
-- The sparkline is `role="img"` with a summary: "Median build time trend: from 79s to 71.4s over 14 points, with the comparison period as a faint line."
-- The hover readout is `aria-hidden`; the summary carries the data.
+- The sparkline is a `role="slider"` with one tab stop. Left/Right and Home/End pick a point; `aria-valuetext` reads its label and value. Blur resets it. `touch-pan-y` keeps page scroll working on phones.
+- The trend summary is an sr-only paragraph next to the slider: "Median build time trend: from 79s to 71.4s over 14 points, with the comparison period as a faint line."
+- The visible hover readout is `aria-hidden`.
 - `aria-busy` while loading. The error message is announced once.
 
 ## 4. API

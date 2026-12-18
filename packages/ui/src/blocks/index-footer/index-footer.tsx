@@ -68,7 +68,7 @@ const STATUS_DOT = {
 } as const;
 
 const LINK =
-  "rounded-inner outline-none transition-colors duration-300 ease-standard focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
+  "group/link rounded-inner outline-none transition-[color] duration-200 ease-standard motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
 /* ─────────────────────────────────────────────────────────────────────────
  * IndexFooter
@@ -91,7 +91,7 @@ export function IndexFooter({
       {/* Index */}
       <div
         data-slot="index-footer-index"
-        className="grid gap-12 border-border border-t px-6 pt-16 pb-12 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @3xl:px-10"
+        className="grid gap-12 border-border border-t px-6 pt-12 pb-12 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @3xl:px-10 @3xl:pt-16 @3xl:pb-16"
       >
         <div data-slot="index-footer-intro" className="flex max-w-80 flex-col gap-6">
           {tagline && <p className="body-5 text-pretty text-fg-muted">{tagline}</p>}
@@ -102,10 +102,10 @@ export function IndexFooter({
             {columns.map((col) => (
               <li key={col.title} data-slot="index-footer-column" className="flex flex-col gap-4">
                 <h2 className="label-mono text-fg-subtle">{col.title}</h2>
-                <ul className="flex flex-col gap-2.5">
+                <ul className="flex flex-col gap-2.5 pointer-coarse:gap-0">
                   {col.links.map((link) => (
                     <li key={link.href + link.label}>
-                      <FooterAnchor link={link} className="body-6 inline-flex items-center gap-1.5 text-fg-muted hover:text-fg" />
+                      <FooterAnchor link={link} className="body-6 inline-flex pointer-coarse:min-h-11 items-center gap-1.5 text-fg-muted hover:text-fg" />
                     </li>
                   ))}
                 </ul>
@@ -141,10 +141,10 @@ export function IndexFooter({
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           {copyright && <p className="caption-5 text-fg-subtle">{copyright}</p>}
           {legal && legal.length > 0 && (
-            <ul className="flex flex-wrap gap-x-4 gap-y-2">
+            <ul className="flex flex-wrap gap-x-4 gap-y-2 pointer-coarse:gap-y-0">
               {legal.map((link) => (
                 <li key={link.href + link.label}>
-                  <FooterAnchor link={link} className="caption-5 text-fg-subtle hover:text-fg" />
+                  <FooterAnchor link={link} className="caption-5 inline-flex pointer-coarse:min-h-11 items-center text-fg-subtle hover:text-fg" />
                 </li>
               ))}
             </ul>
@@ -176,7 +176,10 @@ function FooterAnchor({ link, className }: { link: FooterLink; className?: strin
       )}
       {link.external && (
         <>
-          <span aria-hidden className="inline-flex shrink-0">
+          <span
+            aria-hidden
+            className="inline-flex shrink-0 text-fg-subtle transition-[translate,color] duration-200 ease-standard group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 group-hover/link:text-fg motion-reduce:transition-none"
+          >
             <ArrowUpRight size={12} />
           </span>
           <span className="sr-only"> (opens in a new tab)</span>
@@ -190,11 +193,17 @@ function StatusLine({ status }: { status: FooterStatus }) {
   const tone = status.tone ?? "success";
   const content = (
     <>
-      <span aria-hidden className={cn("size-1.5 rounded-full", STATUS_DOT[tone])} />
+      <span aria-hidden className="relative inline-flex size-1.5">
+        {/* A slow ring on the dot while all is well: the line is live. It stops for reduced motion. */}
+        {tone === "success" && (
+          <span className={cn("absolute inset-0 animate-breathe-ring rounded-full motion-reduce:hidden", STATUS_DOT[tone])} />
+        )}
+        <span className={cn("relative size-1.5 rounded-full", STATUS_DOT[tone])} />
+      </span>
       {status.label}
     </>
   );
-  const classes = "label-mono inline-flex items-center gap-2 text-fg-muted";
+  const classes = "label-mono inline-flex pointer-coarse:min-h-11 items-center gap-2 text-fg-muted";
   return status.href ? (
     <a href={status.href} data-slot="index-footer-status" data-tone={tone} className={cn(classes, LINK, "hover:text-fg")}>
       {content}

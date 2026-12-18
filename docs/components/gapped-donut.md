@@ -32,13 +32,14 @@ Build minutes by stage, last 30 days        ← title, title-4
 
 ### Colour
 
-Six fixed slots from theme tokens, in this order: `accent`, `tone-info-fg`, `tone-danger-fg`, `tone-success-fg`, `tone-warning-fg`, `tone-neutral-fg` (`DONUT_COLORS`). More than `maxCategories` (max 6) folds the smallest into "Other": `fg-subtle`, drawn dotted (the halftone motif as a texture cue). Colour follows the entity's position in `data`, never its rank after a filter.
-
-The order was run through a colour-vision validator. Light: no fails on the five hues; worst adjacent colour-blind pair ΔE 6.3, so labels and values are always shown next to the swatch. Dark: the tone tokens are lighter than the validator's band (they are tuned for text). See the open item below.
+Six fixed slots from the chart tokens, in order: `chart-1` to `chart-6` (`DONUT_COLORS`). More than `maxCategories` (max 6) folds the smallest into "Other": `fg-subtle`, drawn dotted (the halftone motif as a texture cue). Colour follows the entity's position in `data`, never its rank after a filter. Labels and values are always shown next to the swatch, so identity is never colour alone.
 
 ## 2. Motion
 
-Slice and legend opacity 300ms `ease-standard` when the highlight changes. Dimmed slices go to 25%. `motion-reduce` removes the transition.
+- Slice opacity 300ms `ease-standard` when the highlight changes. Dimmed slices go to 25%.
+- Legend rows: background and opacity 200ms; press scales to 0.98.
+- The centre number rolls to the new value in 220ms (total ↔ slice). It writes to the text node, starts from the value on screen, and cuts to the end under reduced motion.
+- `motion-reduce` removes the transitions.
 
 ## 3. Accessibility
 
@@ -64,6 +65,7 @@ Slice and legend opacity 300ms `ease-standard` when the highlight changes. Dimme
 />
 ```
 
-## 5. Open items
+## 5. Notes
 
-- Dedicated chart tokens (categorical slots tuned for marks, not text) would fix the dark-mode lightness band. That is a token change for `packages/core`.
+- Shares show one fixed decimal ("28.0%"), so the share column lines up.
+- Legend rows are 44px tall on coarse pointers. When stacked, the legend lines up with the title edge.

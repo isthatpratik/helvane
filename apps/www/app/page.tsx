@@ -1,3 +1,15 @@
+import CapsuleBarsDefault from "@helvane/ui/charts/capsule-bars/examples/default";
+import TickMeterDefault from "@helvane/ui/charts/tick-meter/examples/default";
+import DotWaffleDefault from "@helvane/ui/charts/dot-waffle/examples/default";
+import SplitBarDefault from "@helvane/ui/charts/split-bar/examples/default";
+import ArcGaugeDefault from "@helvane/ui/charts/arc-gauge/examples/default";
+import ActivityGridDefault from "@helvane/ui/charts/activity-grid/examples/default";
+import FeatureBentoDefault from "@helvane/ui/blocks/feature-bento/examples/default";
+import LogoRailDefault from "@helvane/ui/blocks/logo-rail/examples/default";
+import StatBandDefault from "@helvane/ui/blocks/stat-band/examples/default";
+import FaqListDefault from "@helvane/ui/blocks/faq-list/examples/default";
+import CtaBandDefault from "@helvane/ui/blocks/cta-band/examples/default";
+import QuoteWallDefault from "@helvane/ui/blocks/quote-wall/examples/default";
 import ApprovalGateDefault from "@helvane/ui/ai/approval-gate/examples/default";
 import IssueStackDefault from "@helvane/ui/ai/issue-stack/examples/default";
 import PhaseTickerDefault from "@helvane/ui/ai/phase-ticker/examples/default";
@@ -24,8 +36,9 @@ import { CATALOG, CATEGORIES, type CategoryId, REPO_URL } from "./catalog";
 import { SiteNav } from "./site-nav";
 
 /** Live previews on the home page. Blocks are shown in place (hero, footer) or linked. */
-/** `grows`: the demo adds rows as it plays, so its tile reserves the final height up front. */
-const PREVIEWS: Partial<Record<string, { node: ReactNode; wide?: boolean; grows?: boolean }>> = {
+/** `fill`: the demo sizes itself with container queries, so it needs the full tile width.
+ * `grows`: the demo adds rows as it plays, so its tile reserves the final height up front. */
+const PREVIEWS: Partial<Record<string, { node: ReactNode; wide?: boolean; grows?: boolean; fill?: boolean }>> = {
   "issue-stack": { node: <IssueStackDefault autoPlay={false} /> },
   "approval-gate": { node: <ApprovalGateDefault /> },
   "phase-ticker": { node: <PhaseTickerDefault />, wide: true },
@@ -41,8 +54,20 @@ const PREVIEWS: Partial<Record<string, { node: ReactNode; wide?: boolean; grows?
   "halftone-avatar": { node: <HalftoneAvatarDemo /> },
   "edge-frost": { node: <EdgeFrostChangelog /> },
   "metric-delta": { node: <MetricDeltaDefault />, wide: true },
-  "gapped-donut": { node: <GappedDonutDefault />, wide: true },
-  "plan-matrix": { node: <PlanMatrixDefault />, wide: true },
+  "gapped-donut": { node: <GappedDonutDefault />, wide: true, fill: true },
+  "plan-matrix": { node: <PlanMatrixDefault />, wide: true, fill: true },
+  "capsule-bars": { node: <CapsuleBarsDefault />, wide: true, fill: true },
+  "tick-meter": { node: <TickMeterDefault />, fill: true },
+  "dot-waffle": { node: <DotWaffleDefault />, fill: true },
+  "split-bar": { node: <SplitBarDefault />, fill: true },
+  "arc-gauge": { node: <ArcGaugeDefault />, fill: true },
+  "activity-grid": { node: <ActivityGridDefault />, wide: true, fill: true },
+  "feature-bento": { node: <FeatureBentoDefault />, wide: true, fill: true },
+  "logo-rail": { node: <LogoRailDefault />, wide: true, fill: true },
+  "stat-band": { node: <StatBandDefault />, wide: true, fill: true },
+  "faq-list": { node: <FaqListDefault />, wide: true, fill: true },
+  "cta-band": { node: <CtaBandDefault />, wide: true, fill: true },
+  "quote-wall": { node: <QuoteWallDefault />, wide: true, fill: true },
 };
 
 /** Blocks that already run full size on this page: their tiles point there instead. */
@@ -252,7 +277,7 @@ function Category({ id, name, summary }: { id: CategoryId; name: string; summary
           const preview = PREVIEWS[item.slug];
           return (
             <li key={item.slug} className={`reveal min-w-0 ${preview?.wide ? "md:col-span-2" : ""}`}>
-              <Tile slug={item.slug} name={item.name} summary={item.summary} inPage={IN_PAGE[item.slug]} grows={preview?.grows}>
+              <Tile slug={item.slug} name={item.name} summary={item.summary} inPage={IN_PAGE[item.slug]} grows={preview?.grows} fill={preview?.fill}>
                 {preview?.node}
               </Tile>
             </li>
@@ -269,6 +294,7 @@ function Tile({
   summary,
   inPage,
   grows,
+  fill,
   children,
 }: {
   slug: string;
@@ -276,6 +302,7 @@ function Tile({
   summary: string;
   inPage?: { href: string; label: string };
   grows?: boolean;
+  fill?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -286,7 +313,7 @@ function Tile({
             grows ? "min-h-112 items-start justify-items-center" : "min-h-72 place-items-center"
           }`}
         >
-          {children}
+          {fill ? <div className="grid w-full justify-items-center [&>*]:w-full">{children}</div> : children}
         </div>
       )}
       <div className="flex items-start justify-between gap-4 p-5">
