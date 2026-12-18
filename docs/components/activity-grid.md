@@ -4,7 +4,7 @@ A weeks × days heat grid. Cells use five steps of one tone. You can walk the ce
 
 - **Code:** `packages/ui/src/charts/activity-grid/activity-grid.tsx` (client component, DOM only)
 - **Demo data:** `packages/ui/src/charts/activity-grid/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/activity-grid
+- **Live QA page:** http://localhost:3100/components/activity-grid
 - **Category:** Charts · **Style:** Calm
 
 ---

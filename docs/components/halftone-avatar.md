@@ -4,7 +4,7 @@ A placeholder avatar made from a string: a name, an email or an ID. A hash picks
 
 - **Code:** `packages/ui/src/components/halftone-avatar/halftone-avatar.tsx` (one file, SVG, depends only on React and `@helvane/core`)
 - **Demo:** `packages/ui/src/components/halftone-avatar/examples/default.tsx` (a workspace members card)
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/halftone-avatar
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/halftone-avatar
 - **Category:** Components · Identity
 
 ---

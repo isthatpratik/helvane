@@ -4,7 +4,7 @@ The message box for an AI product: a growing message field, attachment chips, a 
 
 - **Code:** `packages/ui/src/ai/prompt-composer/prompt-composer.tsx` (client component; React, `@helvane/core`, `motion`, `runeicons-react`)
 - **Demo data:** `packages/ui/src/ai/prompt-composer/examples/default.tsx`, mock marks in `examples/marks.tsx`
-- **Live QA page:** http://localhost:3100/qa/prompt-composer
+- **Live QA page:** http://localhost:3100/components/prompt-composer
 - **Category:** AI · **Style:** Calm
 
 ---

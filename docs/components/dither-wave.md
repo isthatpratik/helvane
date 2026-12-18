@@ -4,7 +4,7 @@ A halftone wave that carries an element from one state to the next. A pulse of s
 
 - **Code:** `packages/ui/src/motion/dither-wave/dither-wave.tsx` (one file, Canvas 2D, depends only on React and `@helvane/core`)
 - **Demo:** `packages/ui/src/motion/dither-wave/examples/default.tsx` (three cards: Audit, Report, Ask)
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/dither-wave
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/dither-wave
 - **Category:** Motion · Effects · **Tier:** Pro candidate
 - **Origin:** first built as a scan-button effect in an app prototype, rebuilt to Helvane's conventions (one file, no CSS import, `ref` as a prop, `colors`, `data-slot` hooks)
 

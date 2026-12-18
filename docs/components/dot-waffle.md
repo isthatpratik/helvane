@@ -4,7 +4,7 @@ Part-to-whole as a 10 × 10 grid of dots. One dot is one percent. A legend highl
 
 - **Code:** `packages/ui/src/charts/dot-waffle/dot-waffle.tsx` (client component, DOM only)
 - **Demo data:** `packages/ui/src/charts/dot-waffle/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/dot-waffle
+- **Live QA page:** http://localhost:3100/components/dot-waffle
 - **Category:** Charts · **Style:** Calm
 
 ---

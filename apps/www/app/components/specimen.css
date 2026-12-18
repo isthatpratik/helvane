@@ -1,0 +1,53 @@
+/*
+ * Component pages: what utilities cannot say well, the panel fade and the search palette motion.
+ */
+
+/* Tab panels fade in when shown. The old panel cuts out, so a fast switch never stacks two. */
+.hv-panel {
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* Search palette: a short fade and lift in, a shorter fade out. */
+.hv-palette {
+  opacity: 0;
+  translate: 0 -4px;
+  scale: 0.98;
+  transition:
+    opacity 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 150ms,
+    display 150ms;
+  /* Separate from the shorthand: browsers without allow-discrete would drop the whole transition. */
+  transition-behavior: allow-discrete;
+}
+.hv-palette[open] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  transition-duration: 200ms;
+  @starting-style {
+    opacity: 0;
+    translate: 0 -4px;
+    scale: 0.98;
+  }
+}
+.hv-palette:modal {
+  overscroll-behavior: contain;
+}
+.hv-palette::backdrop {
+  background: color-mix(in oklab, var(--hv-color-bg) 70%, transparent);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-panel,
+  .hv-palette,
+  .hv-palette[open] {
+    transition: none;
+  }
+}

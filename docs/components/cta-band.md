@@ -4,7 +4,7 @@ The closing call to action of a page: a two-tone headline, one primary and one s
 
 - **Code:** `packages/ui/src/blocks/cta-band/cta-band.tsx` (server component, no client JavaScript)
 - **Demo data:** `packages/ui/src/blocks/cta-band/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/cta-band
+- **Live QA page:** http://localhost:3100/components/cta-band
 - **Category:** Blocks · **Style:** Calm
 
 ---

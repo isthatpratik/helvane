@@ -8,12 +8,12 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata: Metadata = {
-  title: { default: "Helvane: calm components for AI products", template: "%s · Helvane" },
+  title: { default: "Helvane: React components for AI products", template: "%s · Helvane" },
   description:
-    "A calm, precise React design system for AI products and the pages that sell them. Forty components on one set of tokens, in light and dark.",
+    "React components for AI products and the sites that sell them: agent status, approvals, charts, motion and page sections. One file each, on shared tokens, in light and dark.",
   openGraph: {
     title: "Helvane",
-    description: "Calm, precise React components for AI products and the pages that sell them.",
+    description: "React components for AI products and the sites that sell them.",
     type: "website",
   },
 };

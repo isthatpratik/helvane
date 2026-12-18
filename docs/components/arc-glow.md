@@ -4,7 +4,7 @@ A hero backdrop: one wide arc of light, drawn as a grid of small squares, that b
 
 - **Code:** `packages/ui/src/motion/arc-glow/arc-glow.tsx` (one file, canvas 2D, `useEffectCanvas`)
 - **Demo:** `packages/ui/src/motion/arc-glow/examples/default.tsx` (a hero)
-- **Live QA page:** http://localhost:3100/qa/arc-glow
+- **Live QA page:** http://localhost:3100/components/arc-glow
 - **Category:** Effects · **Style:** Calm
 
 ---

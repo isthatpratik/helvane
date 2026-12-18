@@ -4,7 +4,7 @@ Shows the issues your agents are working on, one card at a time, stacked like a 
 
 - **Code:** `packages/ui/src/ai/issue-stack/issue-stack.tsx` (one file, ~600 lines including comments)
 - **Demo data:** `packages/ui/src/ai/issue-stack/examples/default.tsx`
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/issue-stack
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/issue-stack
 - **Category:** AI patterns · **Tier:** Pro candidate · **Style:** Calm
 
 ---

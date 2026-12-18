@@ -4,7 +4,7 @@ An inline card where an agent asks your permission before it acts. You see what 
 
 - **Code:** `packages/ui/src/ai/approval-gate/approval-gate.tsx` (one file)
 - **Demo data:** `packages/ui/src/ai/approval-gate/examples/default.tsx`
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/approval-gate
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/approval-gate
 - **Category:** AI patterns · **Style:** Calm
 
 ---

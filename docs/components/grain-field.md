@@ -4,7 +4,7 @@ An ambient background. Soft, low-frequency clouds of the theme's colours drift s
 
 - **Code:** `packages/ui/src/motion/grain-field/grain-field.tsx` (one file, Canvas 2D, depends only on React and `@helvane/core`)
 - **Demo:** `packages/ui/src/motion/grain-field/examples/default.tsx` (a launch panel)
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/grain-field
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/grain-field
 - **Category:** Motion · Effects · Backgrounds
 
 ---

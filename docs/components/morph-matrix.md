@@ -4,7 +4,7 @@ A small dot grid that holds one shape at a time (bar, pill, circle, panel) and m
 
 - **Code:** `packages/ui/src/motion/morph-matrix/morph-matrix.tsx` (one file, React and `@helvane/core` only)
 - **Demo:** `packages/ui/src/motion/morph-matrix/examples/default.tsx` (a deploy status card)
-- **Live QA page:** http://localhost:3100/qa/morph-matrix
+- **Live QA page:** http://localhost:3100/components/morph-matrix
 - **Category:** Motion · **Style:** Calm
 
 ---

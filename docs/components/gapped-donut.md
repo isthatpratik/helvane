@@ -4,7 +4,7 @@ A part-to-whole donut in plain SVG: slices with small gaps and round ends, a tot
 
 - **Code:** `packages/ui/src/charts/gapped-donut/gapped-donut.tsx` (client component, no chart library)
 - **Demo data:** `packages/ui/src/charts/gapped-donut/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/gapped-donut
+- **Live QA page:** http://localhost:3100/components/gapped-donut
 - **Category:** Charts · **Style:** Calm
 
 ---

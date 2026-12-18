@@ -4,7 +4,7 @@ A hero section on a hairline grid, framed like a cutting mat: small ticks every 
 
 - **Code:** `packages/ui/src/blocks/ruled-hero/ruled-hero.tsx` (one file, no client JavaScript)
 - **Demo data:** `packages/ui/src/blocks/ruled-hero/examples/default.tsx`
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/ruled-hero
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/ruled-hero
 - **Category:** Blocks · **Style:** Calm
 
 ---

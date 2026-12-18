@@ -12,11 +12,11 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3100. The home page shows every component live. Each component also has a specimen page with a live preview, code, install steps and its parts at `http://localhost:3100/qa/<name>`, for example:
+Then open http://localhost:3100. The home page shows every component live. Each component also has a specimen page with a live preview, code, install steps and its parts at `http://localhost:3100/components/<name>`, for example:
 
-- http://localhost:3100/qa/issue-stack
-- http://localhost:3100/qa/dither-wave
-- http://localhost:3100/qa/approval-gate
+- http://localhost:3100/components/issue-stack
+- http://localhost:3100/components/dither-wave
+- http://localhost:3100/components/approval-gate
 
 The full list is in [apps/www/app/catalog.ts](apps/www/app/catalog.ts).
 

@@ -4,7 +4,7 @@ A column chart drawn as tall capsules on faint full-height tracks. One column is
 
 - **Code:** `packages/ui/src/charts/capsule-bars/capsule-bars.tsx` (client component, DOM only, no chart library)
 - **Demo data:** `packages/ui/src/charts/capsule-bars/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/capsule-bars
+- **Live QA page:** http://localhost:3100/components/capsule-bars
 - **Category:** Charts · **Style:** Calm
 
 ---

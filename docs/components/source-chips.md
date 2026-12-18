@@ -4,7 +4,7 @@ Citation chips for an answer. Each chip previews its source in one panel below t
 
 - **Code:** `packages/ui/src/ai/source-chips/source-chips.tsx` (client component; React, `@helvane/core`, `runeicons-react`)
 - **Demo data:** `packages/ui/src/ai/source-chips/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/source-chips
+- **Live QA page:** http://localhost:3100/components/source-chips
 - **Category:** AI · **Style:** Calm
 
 ---

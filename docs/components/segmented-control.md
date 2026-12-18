@@ -4,7 +4,7 @@ A switcher for two to five options of one setting. One indicator slides under th
 
 - **Code:** `packages/ui/src/components/segmented-control/segmented-control.tsx` (one file, React and `@helvane/core` only)
 - **Demo:** `packages/ui/src/components/segmented-control/examples/default.tsx` (a plan card with a billing switch and a time range)
-- **Live QA page:** http://localhost:3100/qa/segmented-control
+- **Live QA page:** http://localhost:3100/components/segmented-control
 - **Category:** Motion · **Style:** Calm
 
 ---

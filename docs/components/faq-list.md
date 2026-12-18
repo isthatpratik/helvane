@@ -4,7 +4,7 @@ Questions and answers on native `<details>` and `<summary>`. The browser gives t
 
 - **Code:** `packages/ui/src/blocks/faq-list/faq-list.tsx` (server component, no client JavaScript)
 - **Demo data:** `packages/ui/src/blocks/faq-list/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/faq-list
+- **Live QA page:** http://localhost:3100/components/faq-list
 - **Category:** Blocks · **Style:** Calm
 
 ---

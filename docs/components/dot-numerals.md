@@ -4,7 +4,7 @@ A number drawn as a dot matrix, like a departure board. When the value changes, 
 
 - **Code:** `packages/ui/src/motion/dot-numerals/dot-numerals.tsx` (one file, React and `@helvane/core` only)
 - **Demo:** `packages/ui/src/motion/dot-numerals/examples/default.tsx` (a build queue card)
-- **Live QA page:** http://localhost:3100/qa/dot-numerals
+- **Live QA page:** http://localhost:3100/components/dot-numerals
 - **Category:** Motion · **Style:** Calm
 
 ---

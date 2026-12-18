@@ -4,7 +4,7 @@ A pricing comparison: plan cards as columns, then a feature table with a sticky 
 
 - **Code:** `packages/ui/src/blocks/plan-matrix/plan-matrix.tsx` (client component)
 - **Demo data:** `packages/ui/src/blocks/plan-matrix/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/plan-matrix
+- **Live QA page:** http://localhost:3100/components/plan-matrix
 - **Category:** Blocks · **Style:** Calm
 
 ---

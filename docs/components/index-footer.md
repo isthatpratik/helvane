@@ -4,7 +4,7 @@ A large-type footer: an index of link columns, a band of halftone dots that fade
 
 - **Code:** `packages/ui/src/blocks/index-footer/index-footer.tsx` (server component)
 - **Demo data:** `packages/ui/src/blocks/index-footer/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/index-footer
+- **Live QA page:** http://localhost:3100/components/index-footer
 - **Category:** Blocks · **Style:** Calm
 
 ---

@@ -1,69 +1,55 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { REPO_URL } from "./catalog";
 import { ThemeToggle } from "./theme-toggle";
 
 const LINKS = [
-  { href: "#components", label: "Components" },
-  { href: "#principles", label: "Principles" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/components", label: "Components" },
+  { href: "/#principles", label: "Principles" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
+const linkClass =
+  "caption-4 rounded-full px-3 py-2 pointer-coarse:py-3.5 text-fg-muted transition-[color,background-color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current]:bg-tone-neutral-fill aria-[current]:text-fg";
+
 /**
- * Floating, compact nav. The current section is highlighted by CSS (`:target-current`) where
- * the browser supports it, and by an IntersectionObserver elsewhere. `aria-current` mirrors it.
+ * Floating, compact nav, the same on every page.
+ * "Components" is current on /components pages. On the home page, the section in view is current.
  */
 export function SiteNav() {
+  const pathname = usePathname();
   const listRef = useRef<HTMLDivElement>(null);
+  const onHome = pathname === "/";
 
   useEffect(() => {
     const list = listRef.current;
-    if (!list) return;
+    if (!list || !onHome) return;
     const links = [...list.querySelectorAll<HTMLAnchorElement>("a[href^='#']")];
     const mark = (id: string | null) => {
       for (const link of links) {
-        const active = link.getAttribute("href") === `#${id}`;
-        link.classList.toggle("target-current", active);
-        if (active) link.setAttribute("aria-current", "true");
+        if (link.hash === `#${id}`) link.setAttribute("aria-current", "true");
         else link.removeAttribute("aria-current");
       }
     };
-
-    if (CSS.supports("scroll-target-group: auto")) {
-      // The CSS parser does not know :target-current yet, so read it here and style a class.
-      let frame = 0;
-      const sync = () => mark(list.querySelector("a:target-current")?.getAttribute("href")?.slice(1) ?? null);
-      // :target-current can update after the scroll or scrollend event, so read it two frames later.
-      const onScroll = () => {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => {
-          frame = requestAnimationFrame(sync);
-        });
-      };
-      sync();
-      document.addEventListener("scroll", onScroll, { passive: true });
-      document.addEventListener("scrollend", onScroll);
-      return () => {
-        cancelAnimationFrame(frame);
-        document.removeEventListener("scroll", onScroll);
-        document.removeEventListener("scrollend", onScroll);
-      };
-    }
-
+    // A section is current while it crosses the middle of the viewport.
     const io = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) mark(entry.target.id);
+        for (const entry of entries) {
+          if (entry.isIntersecting) mark(entry.target.id);
+          else if (links.some((l) => l.hash === `#${entry.target.id}` && l.hasAttribute("aria-current"))) mark(null);
+        }
       },
       { rootMargin: "-50% 0px -50% 0px" },
     );
     for (const link of links) {
-      const target = document.getElementById(link.getAttribute("href")?.slice(1) ?? "");
+      const target = document.getElementById(link.hash.slice(1));
       if (target) io.observe(target);
     }
     return () => io.disconnect();
-  }, []);
+  }, [onHome]);
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center px-3">
@@ -75,21 +61,27 @@ export function SiteNav() {
           <Mark />
           Helvane
         </Link>
-        <div ref={listRef} className="site-nav-links hidden items-center sm:flex">
-          {LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="caption-4 rounded-full px-3 py-2 pointer-coarse:py-3.5 text-fg-muted transition-[color,background-color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              {link.label}
-            </a>
-          ))}
+        <div ref={listRef} className="flex items-center">
+          {LINKS.map((link, i) => {
+            const isComponents = i === 0;
+            const current = isComponents && pathname.startsWith("/components");
+            const className = `${linkClass} ${isComponents ? "" : "hidden sm:inline-flex"}`;
+            // On the home page, section links are plain anchors so smooth scroll handles them.
+            if (!isComponents && onHome) {
+              return (
+                <a key={link.href} href={link.href.slice(1)} className={className}>
+                  {link.label}
+                </a>
+              );
+            }
+            return (
+              <Link key={link.href} href={link.href} aria-current={current ? "page" : undefined} className={className}>
+                {link.label}
+              </Link>
+            );
+          })}
         </div>
-        <a
-          href={REPO_URL}
-          className="caption-4 rounded-full px-3 py-2 pointer-coarse:py-3.5 text-fg-muted transition-[color,background-color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
+        <a href={REPO_URL} className={`${linkClass} hidden sm:inline-flex`}>
           GitHub
         </a>
         <ThemeToggle />
