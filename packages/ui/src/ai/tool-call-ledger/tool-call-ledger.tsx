@@ -50,6 +50,22 @@ const ROW = {
   exit: { opacity: 0, transition: { duration: DURATION.fast, ease: EASE_STANDARD } },
 } as const;
 
+/**
+ * Smooth open and close for a <details>. This animates `block-size` (height)
+ * on purpose: the user opened or closed the disclosure, and the content below
+ * must move with it instead of jumping. It is a CSS transition, so a second
+ * click retargets it mid-way. Browsers without `interpolate-size` or
+ * `::details-content` open and close in one step, which is the native behaviour.
+ */
+const DISCLOSURE = cn(
+  "[interpolate-size:allow-keywords]",
+  "[&::details-content]:block [&::details-content]:overflow-y-clip [&::details-content]:[block-size:0]",
+  "[&::details-content]:transition-[block-size,content-visibility] [&::details-content]:transition-discrete",
+  "[&::details-content]:duration-200 [&::details-content]:ease-standard",
+  "open:[&::details-content]:[block-size:auto] open:[&::details-content]:duration-300",
+  "motion-reduce:[&::details-content]:transition-none",
+);
+
 /** How often a running call's live duration is redrawn, in ms. */
 const TICK = 100;
 
@@ -95,14 +111,15 @@ export function ToolCallLedger({
         aria-label={label}
         data-slot="tool-call-ledger"
         data-state={isOpen ? "open" : "closed"}
-        className={cn("w-full max-w-140 overflow-hidden rounded-card border border-border bg-surface", className)}
+        className={cn("@container w-full max-w-140 overflow-hidden rounded-card border border-border bg-surface", className)}
         {...props}
       >
-        <details open={isOpen} onToggle={onToggle} className="group/ledger">
+        <details open={isOpen} onToggle={onToggle} className={cn("group/ledger", DISCLOSURE)}>
           <summary
             data-slot="tool-call-ledger-header"
             className={cn(
               "flex h-11 cursor-pointer list-none items-center gap-2 px-4 outline-none select-none [&::-webkit-details-marker]:hidden",
+              "active:bg-tone-neutral-fill",
               "transition-[background-color] duration-150 ease-standard hover:bg-tone-neutral-fill",
               "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
             )}
@@ -168,7 +185,7 @@ export function ToolCallLedger({
  * no script, and find-in-page can reach the output.
  * ───────────────────────────────────────────────────────────────────────── */
 
-const ROW_CLASS = "flex h-10 items-center gap-3 px-4";
+const ROW_CLASS = "flex h-10 pointer-coarse:h-11 items-center gap-3 px-4";
 
 /** Memoised: a new call or a live tick elsewhere doesn't re-render finished rows. */
 const CallRow = memo(function CallRow({ call }: { call: ToolCall }) {
@@ -176,7 +193,7 @@ const CallRow = memo(function CallRow({ call }: { call: ToolCall }) {
   if (call.output === undefined) return <div className={ROW_CLASS}>{content}</div>;
 
   return (
-    <details className="group/row">
+    <details className={cn("group/row", DISCLOSURE)}>
       <summary
         data-slot="tool-call-ledger-trigger"
         className={cn(
@@ -198,7 +215,7 @@ const CallRow = memo(function CallRow({ call }: { call: ToolCall }) {
         )}
       >
         {typeof call.output === "string" ? (
-          <pre className="caption-5 max-h-48 overflow-auto rounded-container border border-border bg-surface-raised px-3 py-2 font-mono whitespace-pre-wrap text-fg-muted">
+          <pre className="caption-5 max-h-48 overflow-auto rounded-control border border-border bg-surface-raised px-3 py-2 font-mono whitespace-pre-wrap text-fg-muted">
             {call.output}
           </pre>
         ) : (
@@ -232,10 +249,12 @@ function RowContent({ call, expandable }: { call: ToolCall; expandable: boolean 
       </span>
       <span
         data-slot="tool-call-ledger-status"
-        className={cn("caption-4 flex w-18 shrink-0 items-center gap-1.5", status.className)}
+        className={cn("caption-4 relative flex shrink-0 items-center gap-1.5 @sm:w-18", status.className)}
       >
-        <StatusIcon status={call.status} />
-        {status.label}
+        {/* Keyed, so a status change mounts a new mark and it scales in. */}
+        <StatusIcon key={call.status} status={call.status} />
+        {/* Narrow containers keep the mark and hide the word; screen readers still get it. */}
+        <span className="sr-only @sm:not-sr-only">{status.label}</span>
       </span>
       <span data-slot="tool-call-ledger-duration" className="caption-5 w-12 shrink-0 text-right font-mono text-fg-subtle tabular-nums">
         {call.status === "running" && call.startedAt !== undefined ? (
@@ -253,11 +272,20 @@ function RowContent({ call, expandable }: { call: ToolCall; expandable: boolean 
   );
 }
 
+/** A new mark fades and scales in from its `@starting-style`. */
+const MARK_IN =
+  "transition-[opacity,scale] duration-200 ease-standard starting:scale-50 starting:opacity-0 motion-reduce:transition-none";
+
 function StatusIcon({ status }: { status: ToolCallStatus }) {
-  if (status === "running") return <LiveDot />;
+  if (status === "running")
+    return (
+      <span className={cn("inline-flex shrink-0", MARK_IN)}>
+        <LiveDot />
+      </span>
+    );
   const Icon = status === "done" ? Check : status === "failed" ? X : Clock;
   return (
-    <span aria-hidden className="inline-flex shrink-0">
+    <span aria-hidden className={cn("inline-flex shrink-0", MARK_IN)}>
       <Icon size={14} />
     </span>
   );

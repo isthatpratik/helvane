@@ -49,6 +49,8 @@ Every pattern is periodic, so each loop ends where it began.
 
 ---
 
+When `pattern` changes, each dot blends from the light it had to the new pattern over 300ms (ease out). The dots never jump.
+
 ## 3. Accessibility
 
 | Need | How |

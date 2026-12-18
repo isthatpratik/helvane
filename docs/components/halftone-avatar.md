@@ -20,7 +20,7 @@ A placeholder avatar made from a string: a name, an email or an ID. A hash picks
 
 `data-tone` and `data-pattern` on the root show what the hash picked.
 
-Group: `data-slot="halftone-avatar-group"` (role `group`), items `halftone-avatar-group-item` with a 2px `ring-bg` cut-out, and `halftone-avatar-group-overflow` for "+N".
+Group: `data-slot="halftone-avatar-group"` (role `group`), items `halftone-avatar-group-item` with a 2px cut-out ring in the group's `ring` colour, and `halftone-avatar-group-overflow` for "+N".
 
 ## 2. The composition
 
@@ -53,6 +53,8 @@ Group: `data-slot="halftone-avatar-group"` (role `group`), items `halftone-avata
 **HalftoneAvatarGroup:** `children`, `max` (4), `size` (`md`), `shape` (`circle`), `label` (`"People"`), plus every `<div>` prop. Avatars inside take the group's size and shape unless they set their own.
 
 `initialsOf(name)` is exported: "Ada Lovelace" gives "AL", "grace.hopper@navy.mil" gives "GH".
+
+`ring` on the group (default `var(--hv-color-bg)`) sets the cut-out colour. Set it to the surface the group sits on, for example `"var(--hv-color-surface)"` in a card. Each avatar has a hairline inside its edge (`ring-border`), so pale tones keep an outline.
 
 ## 5. Accessibility
 

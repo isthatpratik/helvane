@@ -340,7 +340,8 @@ export function RouteGrid({
     ctx.clearRect(0, 0, width, height);
     const fadeMs = FADE_MS / Math.max(0.25, o.speed);
     const half = o.pitch / 2;
-    const px = (n: number) => n * o.pitch + half;
+    // Node centres sit on a half pixel, so the 3px dots and thin lines land on whole pixels at 1x and at 2x.
+    const px = (n: number) => Math.floor(n * o.pitch + half) + 0.5;
     ctx.lineWidth = 1.25;
     ctx.lineCap = "square";
 
@@ -436,11 +437,19 @@ export function RouteGrid({
     const leave = () => {
       state.current.pointer = null;
     };
+    // A lifted finger sends no `pointerleave` on some browsers: clear the target when a touch ends.
+    const up = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") leave();
+    };
     root.addEventListener("pointermove", move, { passive: true });
     root.addEventListener("pointerleave", leave);
+    root.addEventListener("pointerup", up);
+    root.addEventListener("pointercancel", leave);
     return () => {
       root.removeEventListener("pointermove", move);
       root.removeEventListener("pointerleave", leave);
+      root.removeEventListener("pointerup", up);
+      root.removeEventListener("pointercancel", leave);
       state.current.pointer = null;
     };
   }, [interactive]);

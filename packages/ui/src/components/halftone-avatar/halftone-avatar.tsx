@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@helvane/core";
-import { Children, type ComponentProps, createContext, isValidElement, type ReactNode, use, useMemo } from "react";
+import { Children, type ComponentProps, createContext, type CSSProperties, isValidElement, type ReactNode, use, useMemo } from "react";
 
 /* ─────────────────────────────────────────────────────────────────────────
  * Halftone Avatar
@@ -186,6 +186,8 @@ export function HalftoneAvatar({
       data-pattern={pattern}
       className={cn(
         "relative inline-grid shrink-0 select-none place-items-center overflow-hidden",
+        // A hairline inside the edge, so a pale tone still has a clear outline on a pale surface.
+        "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-border after:content-['']",
         s.box,
         t.fill,
         shape === "circle" ? "rounded-full" : size === "xs" || size === "sm" ? "rounded-inner" : "rounded-control",
@@ -231,6 +233,11 @@ export interface HalftoneAvatarGroupProps extends ComponentProps<"div"> {
   shape?: HalftoneAvatarShape;
   /** Accessible name for the group, for example "Reviewers". */
   label?: string;
+  /**
+   * Colour of the gap between overlapping avatars, as any CSS colour. Set it to the surface the group sits on,
+   * for example `"var(--hv-color-surface)"` inside a card. Default the page background token.
+   */
+  ring?: string;
 }
 
 export function HalftoneAvatarGroup({
@@ -239,7 +246,9 @@ export function HalftoneAvatarGroup({
   size = "md",
   shape = "circle",
   label = "People",
+  ring = "var(--hv-color-bg)",
   className,
+  style,
   ...props
 }: HalftoneAvatarGroupProps) {
   const items = Children.toArray(children);
@@ -251,12 +260,19 @@ export function HalftoneAvatarGroup({
 
   return (
     <GroupContext value={ctx}>
-      <div role="group" aria-label={label} data-slot="halftone-avatar-group" className={cn("flex items-center", className)} {...props}>
+      <div
+        role="group"
+        aria-label={label}
+        data-slot="halftone-avatar-group"
+        className={cn("flex items-center", className)}
+        style={{ "--hv-avatar-ring": ring, ...style } as CSSProperties}
+        {...props}
+      >
         {shown.map((child, i) => (
           <span
             key={isValidElement(child) ? child.key : i}
             data-slot="halftone-avatar-group-item"
-            className={cn("inline-flex ring-2 ring-bg", round, i > 0 && s.overlap)}
+            className={cn("inline-flex ring-2 ring-(--hv-avatar-ring)", round, i > 0 && s.overlap)}
           >
             {child}
           </span>
@@ -267,7 +283,7 @@ export function HalftoneAvatarGroup({
             aria-label={`${rest} more`}
             data-slot="halftone-avatar-group-overflow"
             className={cn(
-              "inline-grid shrink-0 place-items-center bg-surface-raised font-medium tabular-nums text-fg-muted ring-2 ring-bg",
+              "inline-grid shrink-0 place-items-center bg-surface-raised font-medium tabular-nums text-fg-muted ring-2 ring-(--hv-avatar-ring)",
               s.box,
               s.text,
               round,

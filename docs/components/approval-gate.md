@@ -39,11 +39,11 @@ Resolved:
 | `approval-gate-header` | 14px shield icon in `tone-accent-fg` + "{agentName} needs approval" in `label-mono`. |
 | `approval-gate-title` | Title 4, `fg`. |
 | `approval-gate-reason` | Body 6, `fg-muted`, `text-pretty`. |
-| `approval-gate-preview` | `<figure>` in `bg-surface-raised`, `rounded-container` (12px). Optional mono caption with a hairline under it. Long lines scroll sideways. |
+| `approval-gate-preview` | `<figure>` in `bg-surface-raised`, `rounded-control` (8px, smaller than the 16px card it sits in). Optional mono caption with a hairline under it. Long lines scroll sideways. |
 | `approval-gate-line` | Caption 5 mono. `data-kind` = `add`, `remove`, `context` or `command`. Markers `+`, `−`, `$` sit in a fixed gutter. Added and removed lines get a tone tint. Screen readers hear "Added:", "Removed:" or "Command:". |
 | `approval-gate-hint` | Caption 5, `fg-subtle`. Turns `fg` for 1.6 s after a tap that was too short. |
 | `approval-gate-reject` | 32px button, `rounded-control`, `border-strong`. Normal click. |
-| `approval-gate-approve` | 32px button, `bg-accent`, `text-on-accent`. `data-state` = `idle`, `holding` or `armed`. |
+| `approval-gate-approve` | 32px button (44px on touch), the inverted ink fill (`bg-fg text-bg`). The hold timer is a light wash with a 2px accent rule along the bottom. `data-state` = `idle`, `holding` or `armed`. |
 | `approval-gate-fill` | Inside Approve: a `bg-surface/35` layer that grows from the left with `scaleX`. |
 | `approval-gate-summary` | Resolved line: 20px tone tile with a check or cross, a status word, and the title (truncated). Focusable with `tabIndex=-1`. |
 
@@ -53,16 +53,16 @@ Colour is never the only signal: diff lines have markers, and the resolved state
 
 ## 2. Motion
 
-All values live in the `HOLD` and `SWAP` constants.
+All values live in the `HOLD`, `ROW` and `ROW_BODY` constants.
 
 | Motion | Value |
 |---|---|
 | Hold fill | `scaleX` 0 → 1 over `holdDuration` (default 700 ms, minimum 400), **linear**: it is a timer. |
 | Early release | The fill retracts in 200 ms on `ease-standard`. Fast, because the system is responding. |
-| Press | Both buttons scale to 0.97 while pressed (150 ms). |
-| Pending → resolved | The pending content fades out and rises 4px in 150 ms. Then the summary fades in from 4px below in 200 ms. Exit is shorter than entry. |
+| Press | Both buttons scale to 0.96 while pressed (150 ms). |
+| Pending → resolved | The pending body and the summary are both mounted, each in its own grid row. A decision collapses one row and opens the other: `grid-template-rows` 1fr ↔ 0fr over 300 ms on `ease-standard`. This height change is animated on purpose, so the card and everything below it do not jump in one step. The body that leaves fades and rises 4px in 150 ms; the one that arrives fades in over 200 ms after a 100 ms delay. Both are CSS transitions, so a reset or a second decision reverses them mid-way. The hidden row is `inert`. |
 
-A `setTimeout` decides when the hold is complete, not `transitionend`. So the hold still works when reduced motion removes transitions. Under reduced motion (`MotionConfig reducedMotion="user"`), the content swap is a fade with no movement. The hold fill still runs, because it shows time, not movement.
+A `setTimeout` decides when the hold is complete, not `transitionend`. So the hold still works when reduced motion removes transitions. Under reduced motion (`motion-reduce:transition-none`), the swap happens in one step. The hold fill still runs, because it shows time, not movement.
 
 ---
 
@@ -75,7 +75,7 @@ A `setTimeout` decides when the hold is complete, not `transitionend`. So the ho
 | Keyboard | Hold Space or Enter on Approve. The native click is cancelled on keydown and keyup, so a quick press never approves. Releasing early cancels and shows the hint. |
 | Screen readers | A click with no pointer or key press behind it (`event.detail === 0`) arms the button: the label becomes "Confirm: approve" and the hint reads "Press again to confirm". A second activation approves. Blur disarms it. |
 | Instructions | Approve has `aria-describedby` on the hint, which includes a screen-reader-only sentence about the hold and the two-press path. |
-| Focus | When a decision unmounts the buttons, focus moves to the resolved summary, so it is not lost. Focus ring: `ring-2 ring-ring`, offset 2px. |
+| Focus | When a decision makes the buttons inert, focus moves to the resolved summary, so it is not lost. Focus ring: `ring-2 ring-ring`, offset 2px. |
 | Announcements | A `role="status"` region says "Approved: …" or "Rejected: …". Only user decisions are announced. |
 
 ---

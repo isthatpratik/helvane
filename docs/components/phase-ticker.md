@@ -13,7 +13,7 @@ A one-line status for a long agent task. A segmented hairline rule has one segme
 
 ```
 ●  Run billing tests                              3/5   01:42   ← label row   h 20
-━━━━━━━━━━  ━━━━━━━━━━  ──▬▬──────  ──────────  ──────────      ← rule        2px, 4px gaps, mt 8
+━━━━━━━━━━  ━━━━━━━━━━  ──▬▬──────  ──────────  ──────────      ← rule        4px, 4px gaps, mt 8
 complete    complete    current     upcoming    upcoming
 ```
 
@@ -24,8 +24,8 @@ complete    complete    current     upcoming    upcoming
 | `phase-ticker-label` | Body 6, truncated. The phase name while running (`fg`), "Done" when done (`fg-muted`), "Failed at {phase}" when failed (danger tone). |
 | `phase-ticker-count` | `label-mono`, `fg-subtle`: the current phase out of the total. |
 | `phase-ticker-time` | Caption 5 mono, tabular numbers, `fg-subtle`. `mm:ss`, then `h:mm:ss`. |
-| `phase-ticker-rule` | `role="progressbar"`, 2px tall, segments share the width with 4px gaps. |
-| `phase-ticker-segment` | Track `fg-faint`. `data-state`: `complete` (`fg-muted` fill), `current` (a half-width accent sweep), `failed` (danger fill), `upcoming` (empty). |
+| `phase-ticker-rule` | `role="progressbar"`, 4px tall, segments share the width with 4px gaps. |
+| `phase-ticker-segment` | Track `fg-faint`. Each segment has its phase name as `title`. `data-state`: `complete` (`fg-muted` fill), `current` (a half-width accent sweep), `failed` (danger fill), `upcoming` (empty). |
 
 ---
 

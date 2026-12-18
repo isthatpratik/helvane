@@ -134,11 +134,18 @@ function DigitColumn({ digit, duration }: { digit: number; duration: number }) {
 
   function onTransitionEnd() {
     const home = HOME + state.digit;
-    if (state.position !== home) setState({ ...state, position: home, snap: true });
+    // Always go back to rest, also when the roll ended on the middle copy: `snap` also ends the rolling state.
+    if (state.position !== home || !state.snap) setState({ ...state, position: home, snap: true });
   }
 
   return (
-    <span data-slot="rolling-counter-column" className="relative inline-block overflow-clip">
+    <span
+      data-slot="rolling-counter-column"
+      data-state={state.snap ? "idle" : "rolling"}
+      // While a digit rolls, the top and bottom edges fade, so digits slide in and out and are not cut by a hard
+      // line. At rest there is no mask: the digit is whole.
+      className="relative inline-block overflow-clip data-[state=rolling]:[mask-image:linear-gradient(to_bottom,transparent,black_16%,black_84%,transparent)] motion-reduce:[mask-image:none]"
+    >
       <span className="invisible">0</span>
       <span
         onTransitionEnd={onTransitionEnd}

@@ -40,6 +40,9 @@ const SIZE = { min: 3, max: 7 } as const;
 /** Unlit dots stay faintly visible, so the grid reads as one shape. */
 const LIGHT = { floor: 0.14, shrink: 0.35 } as const;
 
+/** A new `pattern` fades in over the old one for this long, in ms, so the dots never jump. */
+const BLEND_MS = 300;
+
 /** With reduced motion, the pattern keeps moving at a quarter speed and dots do not scale. */
 const REDUCED_SPEED = 0.25;
 
@@ -120,16 +123,32 @@ export function DotMatrixLoader({
     let last = 0;
     let time = 0;
     let onScreen = false;
+    // For the cross-fade when `pattern` changes: the light each dot had, and when the change began.
+    const shown = new Float32Array(dots.length);
+    const from = new Float32Array(dots.length);
+    let current = settingsRef.current.pattern;
+    let blendStart = -Infinity;
 
     const paint = () => {
       const { pattern: p } = settingsRef.current;
       const fn = typeof p === "function" ? p : DOT_PATTERNS[p];
       const still = reduce.matches;
+      const now = performance.now();
+      if (p !== current) {
+        current = p;
+        from.set(shown);
+        blendStart = now;
+      }
+      const k = Math.min(1, (now - blendStart) / BLEND_MS);
+      // Ease out: most of the change comes early.
+      const mix = 1 - (1 - k) ** 3;
       for (let i = 0; i < dots.length; i++) {
         const el = dots[i];
         if (!el) continue;
         const raw = fn(i % n, Math.floor(i / n), time / 1000, n);
-        const v = Number.isFinite(raw) ? Math.min(1, Math.max(0, raw)) : 0;
+        let v = Number.isFinite(raw) ? Math.min(1, Math.max(0, raw)) : 0;
+        if (k < 1) v = (from[i] ?? 0) + (v - (from[i] ?? 0)) * mix;
+        shown[i] = v;
         el.style.opacity = String(LIGHT.floor + (1 - LIGHT.floor) * v);
         el.style.transform = still ? "" : `scale(${1 - LIGHT.shrink * (1 - v)})`;
       }

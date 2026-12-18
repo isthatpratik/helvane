@@ -160,7 +160,7 @@ export interface GrainFieldProps extends Omit<ComponentProps<"div">, "children">
   paused?: boolean;
   /** 0 to 1. How strong the clouds are. Default 0.55. */
   intensity?: number;
-  /** 0 to 1. Opacity of the film grain. 0 turns it off. Default 0.35. */
+  /** 0 to 1. Opacity of the film grain. 0 turns it off. Default 0.28. */
   grain?: number;
   /** Changes the cloud shapes. The same seed always gives the same field. */
   seed?: number;
@@ -174,7 +174,7 @@ export function GrainField({
   quality = "medium",
   paused = false,
   intensity = 0.55,
-  grain = 0.35,
+  grain = 0.28,
   seed = 1,
   className,
   children,

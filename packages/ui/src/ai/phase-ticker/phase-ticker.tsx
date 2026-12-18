@@ -108,11 +108,12 @@ export function PhaseTicker({
           aria-valuenow={completed}
           aria-valuetext={valueText}
           data-slot="phase-ticker-rule"
-          className="mt-2 flex h-0.5 gap-1"
+          className="mt-2 flex h-1 gap-1"
         >
           {phases.map((name, i) => (
             <Segment
               key={`${i}-${name}`}
+              name={name}
               state={i < completed ? "complete" : i === at && status === "running" ? "current" : i === at && status === "failed" ? "failed" : "upcoming"}
             />
           ))}
@@ -137,12 +138,17 @@ export function PhaseTicker({
 
 type SegmentState = "complete" | "current" | "failed" | "upcoming";
 
-function Segment({ state }: { state: SegmentState }) {
+function Segment({ state, name }: { state: SegmentState; name: string }) {
   return (
-    <span data-slot="phase-ticker-segment" data-state={state} className="relative flex-1 overflow-hidden rounded-full bg-fg-faint">
+    <span
+      data-slot="phase-ticker-segment"
+      data-state={state}
+      title={name}
+      className="relative flex-1 overflow-hidden rounded-full bg-fg-faint"
+    >
       <span
         className={cn(
-          "absolute inset-0 origin-left rounded-full transition-transform ease-standard",
+          "absolute inset-0 origin-left rounded-full transition-transform ease-standard motion-reduce:transition-none",
           state === "failed" ? "bg-tone-danger-fg" : "bg-fg-muted",
           state === "complete" || state === "failed" ? "scale-x-100" : "scale-x-0",
         )}

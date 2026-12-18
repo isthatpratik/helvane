@@ -28,7 +28,7 @@ Put Edge Frost in a positioned element that wraps the scroll container, not insi
 
 - Each layer blurs what is behind it with `backdrop-filter: blur()`. The blur doubles from layer to layer and ends at `strength` at the outer edge. With 4 layers and `strength` 8: 1, 2, 4 and 8px.
 - Each layer is masked to one band with a `linear-gradient` `mask-image`. The bands are in steps of 1 / (layers + 1). Each band ramps in over one step, holds over the next, and ramps out over the one after, so neighbours overlap by a full step and the steps blend. The last band holds to the edge.
-- The optional tint is a gradient from transparent to the tint colour at the edge. `true` uses `--hv-color-bg`. On a card, pass `"var(--hv-color-surface)"`.
+- The optional tint is an eased gradient (four stops, mixed in oklab) from transparent to the tint colour at the edge, so the fade has no visible start line. `true` uses `--hv-color-bg`. On a card, pass `"var(--hv-color-surface)"`.
 
 ## 3. Props
 
@@ -47,6 +47,8 @@ Plus every `<div>` prop. `className` is merged with `cn()`.
 - `aria-hidden` and `pointer-events: none`: it never hides content from assistive technology and never takes a click.
 - Blurred content is still in the DOM. If the scroll area holds links or controls, keep the scroll padding so focused items can scroll clear of the frost. Set `scroll-padding-block` to `size` on the scroller if it uses scroll snapping.
 - The demo's scroll container is focusable, with a visible focus ring, so keyboard users can scroll it.
+
+- With `prefers-reduced-transparency: reduce` the blur layers are hidden and only the tint fade shows.
 
 ## 5. Performance: what `backdrop-filter` costs
 
