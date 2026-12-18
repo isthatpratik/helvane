@@ -666,9 +666,9 @@ export function DitherWave({
       const tick = (now: number) => {
         if (!t0) t0 = now;
         const ms = now - t0;
-        // Draw first: `onProgress?.(apply(ms))` would skip the draw when no onProgress is passed.
-        const progress = apply(ms);
-        live.current.onProgress?.(progress);
+        // draw first: `onProgress?.(apply(ms))` would skip the draw whenever no callback is passed
+        const p = apply(ms);
+        live.current.onProgress?.(p);
         if (ms >= total()) {
           clearCanvas();
           live.current.onComplete?.();
