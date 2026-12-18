@@ -101,7 +101,7 @@ helvane/
 ├─ apps/
 │  └─ www/                      # Docs + marketing site (Next.js + Fumadocs)
 │     ├─ content/docs/          # MDX pages: one per component, plus guides
-│     ├─ app/qa/                # Hidden "state matrix" pages used for visual review + screenshot tests
+│     ├─ app/components/                # Hidden "state matrix" pages used for visual review + screenshot tests
 │     └─ public/r/              # Built registry JSON (generated, never edited by hand)
 ├─ packages/
 │  ├─ tokens/                   # Design tokens: source JSON (synced from Figma) → generated CSS
@@ -116,7 +116,7 @@ helvane/
 │  ├─ registry/                 # Build script: ui/ → shadcn registry JSON (free + pro)
 │  ├─ cli/                      # (post-v1) `npx helvane init/add` — thin wrapper over shadcn CLI
 │  └─ config/                   # shared tsconfig, Biome, Tailwind presets
-├─ tests/visual/                # Playwright screenshot tests over apps/www/app/qa
+├─ tests/visual/                # Playwright screenshot tests over apps/www/app/components
 ├─ docs/                        # Internal docs (this plan, decision log, contributing guide)
 ├─ .changeset/
 ├─ .github/workflows/           # CI, release, preview
@@ -539,11 +539,11 @@ apps/www/content/docs/components/select.mdx   # the docs page
 | Lint | Biome | Style issues, common bugs | Every PR |
 | Behaviour | Vitest + Testing Library | "Clicking Select opens the list; Esc closes it" | Every PR |
 | Accessibility | axe (in unit tests) + Playwright keyboard tests | Missing labels, bad roles, broken keyboard flows | Every PR |
-| Visual | Playwright screenshots of `/qa` pages (every variant × state × theme × width) | Any unintended pixel change | Every PR; you approve intended changes |
+| Visual | Playwright screenshots of `/components` pages (every variant × state × theme × width) | Any unintended pixel change | Every PR; you approve intended changes |
 | Effects performance | Playwright FPS sampling + bundle size budget per item | Janky or heavy effects | PRs that touch motion |
 | Registry | Schema validation + a test install into a blank Next.js app | Broken installs | Every PR + before every release |
 
-**Your role in testing:** open the PR's preview link, go to `/qa/<component>`, and check it against Figma. That's the review that matters.
+**Your role in testing:** open the PR's preview link, go to `/components/<component>`, and check it against Figma. That's the review that matters.
 
 ### Code quality standards
 - TypeScript strict, no `any` in exported APIs.
@@ -556,7 +556,7 @@ apps/www/content/docs/components/select.mdx   # the docs page
 - `main` is always releasable and protected: required checks + 1 approval, squash merge.
 - Short-lived branches (`feat/…`, `fix/…`, `docs/…`, `tokens/…`), one component or concern per branch.
 - Conventional Commits power the changelogs.
-- Each PR template asks for: a Figma link, a preview link to `/qa/<component>`, a checklist against the definition of done, and a changeset.
+- Each PR template asks for: a Figma link, a preview link to `/components/<component>`, a checklist against the definition of done, and a changeset.
 - Issue templates: Bug, Component request, Design debt.
 
 ---
@@ -580,7 +580,7 @@ apps/www/content/docs/components/select.mdx   # the docs page
 /changelog
 /pricing                  (M8)
 /license
-/qa/*                     (hidden, for review + visual tests)
+/components/*                     (hidden, for review + visual tests)
 ```
 
 ### Template for each component page
@@ -637,7 +637,7 @@ One card per component or task, with these columns:
 2. **Design review** (the other designer), using a short checklist: tokens only, naming matches the conventions, edge cases covered.
 3. **Mark Ready for build** → move the card.
 4. **Build** (Claude, one branch per component) → code, tests, examples, docs page and a PR with a preview link.
-5. **Visual QA** (the owner) → compare `/qa/<component>` to Figma in both themes and at all widths, and test the keyboard. Request changes in the PR (screenshots welcome) or approve.
+5. **Visual QA** (the owner) → compare `/components/<component>` to Figma in both themes and at all widths, and test the keyboard. Request changes in the PR (screenshots welcome) or approve.
 6. **Merge** → card to Done → Figma status ✅ with a link to the docs.
 
 ### Branching strategy
@@ -747,7 +747,7 @@ M3 and M4 run **in parallel**: Tanishq on core components, Pratik on motion and 
 | M0.2 | `apps/www` with Next.js + Fumadocs, unstyled | C | M0.1 | Site runs locally |
 | M0.3 | `packages/tokens` pipeline (JSON → CSS + Tailwind theme), with placeholder tokens | C | M0.1 | `pnpm build:tokens` produces `styles.css` |
 | M0.4 | `packages/registry` build (→ shadcn registry JSON) | C | M0.1 | `public/r/*.json` validates |
-| M0.5 | Testing setup: Vitest, axe, Playwright + `/qa` route | C | M0.2 | Sample test passes in CI |
+| M0.5 | Testing setup: Vitest, axe, Playwright + `/components` route | C | M0.2 | Sample test passes in CI |
 | M0.6 | GitHub: CI workflow, branch protection, PR/issue templates, labels, Projects board | C (+ P as repo admin) | M0.1 | First PR goes green |
 | M0.7 | Vercel project linked; preview deploys on PRs | P (account) + C | M0.2 | Preview link on PR |
 | M0.8 | Contributing guide + decision log | C | – | `CONTRIBUTING.md`, `docs/decisions.md` |

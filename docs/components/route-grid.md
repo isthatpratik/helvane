@@ -4,7 +4,7 @@ A dot grid where signals travel like traces on a circuit board. Each pulse leave
 
 - **Code:** `packages/ui/src/motion/route-grid/route-grid.tsx` (one file, Canvas 2D, depends only on React and `@helvane/core`)
 - **Demo:** `packages/ui/src/motion/route-grid/examples/default.tsx` (an event-relay panel, with `interactive` on)
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/route-grid
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/route-grid
 - **Category:** Motion · Effects · Backgrounds
 
 ---

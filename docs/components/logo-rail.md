@@ -4,7 +4,7 @@ A "used by" strip. By default it is a still, ruled grid. With `marquee` it is on
 
 - **Code:** `packages/ui/src/blocks/logo-rail/logo-rail.tsx` (server component, no client JavaScript)
 - **Demo data:** `packages/ui/src/blocks/logo-rail/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/logo-rail
+- **Live QA page:** http://localhost:3100/components/logo-rail
 - **Category:** Blocks · **Style:** Calm
 
 ---

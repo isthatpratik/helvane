@@ -4,7 +4,7 @@ A KPI tile: label, value, period-over-period change, an optional range, and a sp
 
 - **Code:** `packages/ui/src/charts/metric-delta/metric-delta.tsx` (client component, plain SVG)
 - **Demo data:** `packages/ui/src/charts/metric-delta/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/metric-delta
+- **Live QA page:** http://localhost:3100/components/metric-delta
 - **Category:** Charts · **Style:** Calm
 
 ---

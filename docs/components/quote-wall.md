@@ -4,7 +4,7 @@ Three to six short customer quotes in a ruled grid. The quotes share hairlines, 
 
 - **Code:** `packages/ui/src/blocks/quote-wall/quote-wall.tsx` (server component; it renders Halftone Avatar, a client component)
 - **Demo data:** `packages/ui/src/blocks/quote-wall/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/quote-wall
+- **Live QA page:** http://localhost:3100/components/quote-wall
 - **Category:** Blocks · **Style:** Calm
 
 ---

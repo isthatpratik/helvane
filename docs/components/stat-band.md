@@ -4,7 +4,7 @@ A row of three or four large figures, each with a label and a short note, divide
 
 - **Code:** `packages/ui/src/blocks/stat-band/stat-band.tsx` (client component)
 - **Demo data:** `packages/ui/src/blocks/stat-band/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/stat-band
+- **Live QA page:** http://localhost:3100/components/stat-band
 - **Category:** Blocks · **Style:** Calm
 
 ---

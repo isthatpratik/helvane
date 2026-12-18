@@ -4,7 +4,7 @@ A list of "share of a limit" rows. Each row is a meter made of thin vertical tic
 
 - **Code:** `packages/ui/src/charts/tick-meter/tick-meter.tsx` (client component, DOM only)
 - **Demo data:** `packages/ui/src/charts/tick-meter/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/tick-meter
+- **Live QA page:** http://localhost:3100/components/tick-meter
 - **Category:** Charts · **Style:** Calm
 
 ---

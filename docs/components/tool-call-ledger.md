@@ -4,7 +4,7 @@ A collapsible log of the tools an agent has run. Each row shows the tool, a shor
 
 - **Code:** `packages/ui/src/ai/tool-call-ledger/tool-call-ledger.tsx` (one file)
 - **Demo data:** `packages/ui/src/ai/tool-call-ledger/examples/default.tsx` (a self-running script)
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/tool-call-ledger
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/tool-call-ledger
 - **Category:** AI patterns · **Style:** Calm
 
 ---

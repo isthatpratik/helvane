@@ -4,7 +4,7 @@ An agent's "I matched A to B" card: the two records, a confidence score, the rea
 
 - **Code:** `packages/ui/src/ai/match-verdict/match-verdict.tsx` (client component; React, `@helvane/core`, `runeicons-react`)
 - **Demo data:** `packages/ui/src/ai/match-verdict/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/match-verdict
+- **Live QA page:** http://localhost:3100/components/match-verdict
 - **Category:** AI · **Style:** Calm
 
 ---

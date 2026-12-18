@@ -6,14 +6,14 @@ These rules apply to people and AI agents. Read [PRODUCT.md](PRODUCT.md) for wha
 
 - Node 22 or later, pnpm 10 (pinned in `package.json`). Run `corepack enable` once.
 - `pnpm install` installs all workspaces.
-- `pnpm dev` starts the site at http://localhost:3100. QA pages are at `/qa/<component>`.
+- `pnpm dev` starts the site at http://localhost:3100. Component pages are at `/components/<component>`.
 - `pnpm typecheck` checks all packages. `pnpm build` builds the site.
 - Next.js in `apps/www` is a new major version. Read [apps/www/AGENTS.md](apps/www/AGENTS.md) before you change Next.js code.
 
 ## Layout
 
 ```
-apps/www/                 Next.js site: home page and /qa pages
+apps/www/                 Next.js site: home page, /components index and one page per component
 packages/core/            @helvane/core: tokens (styles.css), cn(), EASE_STANDARD
 packages/ui/src/ai/       AI patterns (issue-stack)
 packages/ui/src/motion/   Motion effects (dither-wave)
@@ -30,7 +30,7 @@ docs/                     Execution plan and per-component specs
 6. **Performance:** animate `transform` and `opacity`. Pause effects off-screen and in hidden tabs. Do not set React state in a frame loop. Bundle budget: under 5 KB gzipped per core component, under 15 KB per effect.
 7. **Realistic demo content.** No lorem ipsum.
 8. **Original work.** Reference sites show patterns and a quality bar. Do not copy another library's code, names or exact look.
-9. Each new component ships with: the component file, `examples/default.tsx`, a QA page at `apps/www/app/qa/<name>/page.tsx` with its `layout.tsx` (see DESIGN.md section 4), an entry in `apps/www/app/catalog.ts`, a link on the home page, an export in `packages/ui/package.json`, and a spec in `docs/components/<name>.md`.
+9. Each new component ships with: the component file, `examples/default.tsx`, a QA page at `apps/www/app/components/<name>/page.tsx` with its `layout.tsx` (see DESIGN.md section 4), an entry in `apps/www/app/catalog.ts`, a link on the home page, an export in `packages/ui/package.json`, and a spec in `docs/components/<name>.md`.
 
 ## Rules for changes
 

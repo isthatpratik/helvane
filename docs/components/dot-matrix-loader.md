@@ -4,7 +4,7 @@ One loader made of a small grid of dots. A tiny pattern function decides how lit
 
 - **Code:** `packages/ui/src/motion/dot-matrix-loader/dot-matrix-loader.tsx` (one file)
 - **Demo data:** `packages/ui/src/motion/dot-matrix-loader/examples/default.tsx`
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/dot-matrix-loader
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/dot-matrix-loader
 - **Category:** Motion · micro · **Style:** Calm
 
 ---

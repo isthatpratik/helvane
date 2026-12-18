@@ -4,7 +4,7 @@ An odometer for live numbers. Each digit column rolls up or down to its new digi
 
 - **Code:** `packages/ui/src/motion/rolling-counter/rolling-counter.tsx` (one file)
 - **Demo data:** `packages/ui/src/motion/rolling-counter/examples/default.tsx`
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/rolling-counter
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/rolling-counter
 - **Category:** Motion · micro · **Style:** Calm
 
 ---

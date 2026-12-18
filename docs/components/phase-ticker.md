@@ -4,7 +4,7 @@ A one-line status for a long agent task. A segmented hairline rule has one segme
 
 - **Code:** `packages/ui/src/ai/phase-ticker/phase-ticker.tsx` (one file)
 - **Demo data:** `packages/ui/src/ai/phase-ticker/examples/default.tsx` (a live task and a failed task)
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/phase-ticker
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/phase-ticker
 - **Category:** AI patterns · **Style:** Calm
 
 ---

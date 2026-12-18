@@ -4,7 +4,7 @@ Prints any picture as a two-tone halftone: dots in one colour (the ink) on a fla
 
 - **Code:** `packages/ui/src/components/halftone-image/halftone-image.tsx` (one file, canvas 2D, `useEffectCanvas`)
 - **Demo:** `packages/ui/src/components/halftone-image/examples/default.tsx` (a captioned figure; the picture is generated, no image file)
-- **Live QA page:** http://localhost:3100/qa/halftone-image
+- **Live QA page:** http://localhost:3100/components/halftone-image
 - **Category:** Effects · **Style:** Calm
 
 ---

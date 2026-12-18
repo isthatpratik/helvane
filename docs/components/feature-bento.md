@@ -4,7 +4,7 @@ A ruled grid of feature cells in mixed widths. The cells share hairlines, like a
 
 - **Code:** `packages/ui/src/blocks/feature-bento/feature-bento.tsx` (server component, no client JavaScript)
 - **Demo data:** `packages/ui/src/blocks/feature-bento/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/feature-bento
+- **Live QA page:** http://localhost:3100/components/feature-bento
 - **Category:** Blocks · **Style:** Calm
 
 ---

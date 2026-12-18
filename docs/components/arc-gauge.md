@@ -4,7 +4,7 @@ A half-circle gauge in plain SVG: gapped segments, a hairline needle, a centre v
 
 - **Code:** `packages/ui/src/charts/arc-gauge/arc-gauge.tsx` (client component, no chart library)
 - **Demo:** `packages/ui/src/charts/arc-gauge/examples/default.tsx` (with a time-range switch)
-- **Live QA page:** http://localhost:3100/qa/arc-gauge
+- **Live QA page:** http://localhost:3100/components/arc-gauge
 - **Category:** Charts · **Style:** Calm
 
 ---

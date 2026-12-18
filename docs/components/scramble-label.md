@@ -4,7 +4,7 @@ Text that resolves out of quiet glyphs when its value changes. Characters settle
 
 - **Code:** `packages/ui/src/motion/scramble-label/scramble-label.tsx` (one file)
 - **Demo data:** `packages/ui/src/motion/scramble-label/examples/default.tsx`
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/scramble-label
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/scramble-label
 - **Category:** Motion · micro · **Style:** Calm
 
 ---

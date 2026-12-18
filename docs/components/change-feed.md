@@ -4,7 +4,7 @@ A compact "what changed since …" list. New rows arrive at the top without movi
 
 - **Code:** `packages/ui/src/ai/change-feed/change-feed.tsx` (client component; React, `@helvane/core`, `motion`, `runeicons-react`)
 - **Demo data:** `packages/ui/src/ai/change-feed/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/change-feed
+- **Live QA page:** http://localhost:3100/components/change-feed
 - **Category:** AI · **Style:** Calm
 
 ---

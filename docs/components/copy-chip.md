@@ -4,7 +4,7 @@ A mono chip for a value people copy: an API key, a command, an ID. The copy icon
 
 - **Code:** `packages/ui/src/motion/copy-chip/copy-chip.tsx` (one file)
 - **Demo data:** `packages/ui/src/motion/copy-chip/examples/default.tsx`
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/copy-chip (use "Clipboard blocked" to check the fallback)
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/copy-chip (use "Clipboard blocked" to check the fallback)
 - **Category:** Motion · micro · **Style:** Calm
 
 ---

@@ -4,7 +4,7 @@ One horizontal bar split into gapped segments, with a legend table beneath: labe
 
 - **Code:** `packages/ui/src/charts/split-bar/split-bar.tsx` (client component, DOM only)
 - **Demo data:** `packages/ui/src/charts/split-bar/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/qa/split-bar
+- **Live QA page:** http://localhost:3100/components/split-bar
 - **Category:** Charts · **Style:** Calm
 
 ---

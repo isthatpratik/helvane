@@ -4,7 +4,7 @@ A vertical rail of reasoning steps for an agent that streams its thinking. Steps
 
 - **Code:** `packages/ui/src/ai/reasoning-trace/reasoning-trace.tsx` (one file)
 - **Demo data:** `packages/ui/src/ai/reasoning-trace/examples/default.tsx` (streams, then collapses)
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/reasoning-trace
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/reasoning-trace
 - **Category:** AI patterns · **Style:** Calm
 
 ---

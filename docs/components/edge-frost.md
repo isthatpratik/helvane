@@ -4,7 +4,7 @@ A progressive blur for the edge of a scroll area. Content that scrolls under the
 
 - **Code:** `packages/ui/src/components/edge-frost/edge-frost.tsx` (one file, CSS only, depends only on React and `@helvane/core`)
 - **Demo:** `packages/ui/src/components/edge-frost/examples/default.tsx` (a changelog list with a frosted top and bottom)
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/qa/edge-frost
+- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/edge-frost
 - **Category:** Components · Surfaces
 
 ---
