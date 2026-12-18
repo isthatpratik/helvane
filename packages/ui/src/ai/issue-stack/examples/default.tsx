@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpenIcon, BugIcon, ReceiptIcon, ShieldCheckIcon, SparkleIcon, WarningIcon } from "@phosphor-icons/react";
+import { BookBookmark, CircleAlert, Receipt, ShieldCheck, Sparkles, TriangleAlert } from "runeicons-react";
 import { type Issue, IssueStack, type IssueStackProps } from "../issue-stack";
 
 export const issues: Issue[] = [
@@ -8,7 +8,7 @@ export const issues: Issue[] = [
     id: "checkout-safari",
     title: "Checkout fails for saved cards in Safari",
     summary: "Saved cards stopped loading after Tuesday's release. Patch is testing a fix.",
-    icon: <BugIcon weight="bold" />,
+    icon: <CircleAlert size={14} />,
     tone: "danger",
     source: { type: "pr", label: "#528" },
     time: "3 min ago",
@@ -20,7 +20,7 @@ export const issues: Issue[] = [
     id: "team-invites",
     title: "Add team invites to onboarding",
     summary: "New workspaces can invite teammates on the last step. Builder is wiring up email.",
-    icon: <SparkleIcon weight="bold" />,
+    icon: <Sparkles size={14} />,
     tone: "accent",
     source: { type: "branch", label: "feat/invites" },
     time: "12 min ago",
@@ -32,7 +32,7 @@ export const issues: Issue[] = [
     id: "signed-uploads",
     title: "Move image uploads to signed URLs",
     summary: "Uploads skip the API server now. Waiting on a security review before staging.",
-    icon: <ShieldCheckIcon weight="bold" />,
+    icon: <ShieldCheck size={14} />,
     tone: "success",
     source: { type: "pr", label: "#531" },
     time: "27 min ago",
@@ -44,7 +44,7 @@ export const issues: Issue[] = [
     id: "webhook-guide",
     title: "Webhook guide now covers retries",
     summary: "Every event has a sample payload, and the retry section explains the backoff.",
-    icon: <BookOpenIcon weight="bold" />,
+    icon: <BookBookmark size={14} />,
     tone: "info",
     source: { type: "merged", label: "#519" },
     time: "1 h ago",
@@ -56,7 +56,7 @@ export const issues: Issue[] = [
     id: "indexer-stuck",
     title: "Search indexer stuck on one workspace",
     summary: "One large workspace keeps timing out, so new documents never reach search.",
-    icon: <WarningIcon weight="bold" />,
+    icon: <TriangleAlert size={14} />,
     tone: "warning",
     source: { type: "branch", label: "fix/indexer" },
     time: "Just now",
@@ -68,7 +68,7 @@ export const issues: Issue[] = [
     id: "yen-rounding",
     title: "Tax totals off by one yen on invoices",
     summary: "Totals rounded per line, not per invoice. The fix adds tests for yen and won.",
-    icon: <ReceiptIcon weight="bold" />,
+    icon: <Receipt size={14} />,
     tone: "neutral",
     source: { type: "pr", label: "#524" },
     time: "2 h ago",

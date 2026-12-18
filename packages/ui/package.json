@@ -6,8 +6,42 @@
   "exports": {
     "./ai/issue-stack": "./src/ai/issue-stack/issue-stack.tsx",
     "./ai/issue-stack/examples/*": "./src/ai/issue-stack/examples/*.tsx",
+    "./ai/approval-gate": "./src/ai/approval-gate/approval-gate.tsx",
+    "./ai/approval-gate/examples/*": "./src/ai/approval-gate/examples/*.tsx",
+    "./ai/tool-call-ledger": "./src/ai/tool-call-ledger/tool-call-ledger.tsx",
+    "./ai/tool-call-ledger/examples/*": "./src/ai/tool-call-ledger/examples/*.tsx",
+    "./ai/reasoning-trace": "./src/ai/reasoning-trace/reasoning-trace.tsx",
+    "./ai/reasoning-trace/examples/*": "./src/ai/reasoning-trace/examples/*.tsx",
+    "./ai/phase-ticker": "./src/ai/phase-ticker/phase-ticker.tsx",
+    "./ai/phase-ticker/examples/*": "./src/ai/phase-ticker/examples/*.tsx",
     "./motion/dither-wave": "./src/motion/dither-wave/dither-wave.tsx",
-    "./motion/dither-wave/examples/*": "./src/motion/dither-wave/examples/*.tsx"
+    "./motion/dither-wave/examples/*": "./src/motion/dither-wave/examples/*.tsx",
+    "./motion/scramble-label": "./src/motion/scramble-label/scramble-label.tsx",
+    "./motion/scramble-label/examples/*": "./src/motion/scramble-label/examples/*.tsx",
+    "./motion/rolling-counter": "./src/motion/rolling-counter/rolling-counter.tsx",
+    "./motion/rolling-counter/examples/*": "./src/motion/rolling-counter/examples/*.tsx",
+    "./motion/dot-matrix-loader": "./src/motion/dot-matrix-loader/dot-matrix-loader.tsx",
+    "./motion/dot-matrix-loader/examples/*": "./src/motion/dot-matrix-loader/examples/*.tsx",
+    "./motion/copy-chip": "./src/motion/copy-chip/copy-chip.tsx",
+    "./motion/copy-chip/examples/*": "./src/motion/copy-chip/examples/*.tsx",
+    "./motion/grain-field": "./src/motion/grain-field/grain-field.tsx",
+    "./motion/grain-field/examples/*": "./src/motion/grain-field/examples/*.tsx",
+    "./motion/route-grid": "./src/motion/route-grid/route-grid.tsx",
+    "./motion/route-grid/examples/*": "./src/motion/route-grid/examples/*.tsx",
+    "./components/halftone-avatar": "./src/components/halftone-avatar/halftone-avatar.tsx",
+    "./components/halftone-avatar/examples/*": "./src/components/halftone-avatar/examples/*.tsx",
+    "./components/edge-frost": "./src/components/edge-frost/edge-frost.tsx",
+    "./components/edge-frost/examples/*": "./src/components/edge-frost/examples/*.tsx",
+    "./blocks/ruled-hero": "./src/blocks/ruled-hero/ruled-hero.tsx",
+    "./blocks/ruled-hero/examples/*": "./src/blocks/ruled-hero/examples/*.tsx",
+    "./blocks/plan-matrix": "./src/blocks/plan-matrix/plan-matrix.tsx",
+    "./blocks/plan-matrix/examples/*": "./src/blocks/plan-matrix/examples/*.tsx",
+    "./blocks/index-footer": "./src/blocks/index-footer/index-footer.tsx",
+    "./blocks/index-footer/examples/*": "./src/blocks/index-footer/examples/*.tsx",
+    "./charts/metric-delta": "./src/charts/metric-delta/metric-delta.tsx",
+    "./charts/metric-delta/examples/*": "./src/charts/metric-delta/examples/*.tsx",
+    "./charts/gapped-donut": "./src/charts/gapped-donut/gapped-donut.tsx",
+    "./charts/gapped-donut/examples/*": "./src/charts/gapped-donut/examples/*.tsx"
   },
   "scripts": {
     "typecheck": "tsc -p ."
@@ -19,7 +53,10 @@
   },
   "dependencies": {
     "@helvane/core": "workspace:*",
-    "@phosphor-icons/react": "^2.1.10",
-    "motion": "^14.14.0"
+    "motion": "^14.14.0",
+    "runeicons-react": "0.1.1"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
   }
 }
