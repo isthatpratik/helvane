@@ -109,7 +109,7 @@ export function CommandPalette({ ref, current }: { ref: Ref<CommandPaletteHandle
             aria-autocomplete="list"
             name="component-search"
             aria-label="Search components"
-            placeholder="Search 40 components"
+            placeholder={`Search ${CATALOG.length} components`}
             autoComplete="off"
             spellCheck={false}
             value={query}
