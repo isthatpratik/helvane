@@ -1,10 +1,10 @@
 # Source Chips: design spec
 
-Citation chips for an answer. Each chip previews its source in one panel below the row.
+Citation chips for an answer, in one card. Each chip previews its source in one area below the row: the site, the date, the title, and the passage the answer used, with the cited words marked.
 
 - **Code:** `packages/ui/src/ai/source-chips/source-chips.tsx` (client component; React, `@helvane/core`, `runeicons-react`)
 - **Demo data:** `packages/ui/src/ai/source-chips/examples/default.tsx`
-- **Live QA page:** http://localhost:3100/components/source-chips
+- **Live page:** http://localhost:3100/components/source-chips
 - **Category:** AI · **Style:** Calm
 
 ---
@@ -12,44 +12,66 @@ Citation chips for an answer. Each chip previews its source in one panel below t
 ## 1. Anatomy
 
 ```
-SOURCES  [1 ISO 4217 currency codes…] [2 Zero-decimal currencies]
-         [3 src/billing/totals.ts]    [4 RFC 0042: Round once…]
 ┌──────────────────────────────────────────────────────────────┐
-│ [G] src/billing/totals.ts ↗                                   │
-│     github.com                                                │
-│     invoiceTotal() rounds each line and then adds the lines…  │
+│ Sources                                             4 CITED  │
+│ [1 iso.org] [2 docs.stripe.com] [3 github.com] [4 handbook…] │
+├──────────────────────────────────────────────────────────────┤
+│ [3] github.com  Dec 16, 2026                         PINNED  │
+│ src/billing/totals.ts ↗                                      │
+│ │ invoiceTotal() ▒rounds each line and then adds the lines▒. │
+│ │ Three lines that each round down lose one yen…             │
 └──────────────────────────────────────────────────────────────┘
 ```
 
 | Part (`data-slot`) | Spec |
 |---|---|
-| `source-chips` | `role="group"` named by `label`. |
-| `source-chips-chip` | `<button>`, 28px (44px on touch), `rounded-control`, a mono number tile (`rounded-inner`) and the title (truncates at 160px). `aria-pressed` when pinned: ink border and ink number tile. |
-| `source-chips-panel` | `bg-surface`, 1px `border`, `rounded-container`. Holds a hint and one preview per source, all in the same grid cell. |
-| `source-chips-preview` | Letter tile (first letter of the domain), the title as a link that opens in a new tab, the domain in mono, and up to three lines of `snippet`. |
+| `source-chips` | `<section>` named by the heading. `rounded-card`, 1px `border`, `bg-surface`, like Change Feed. `data-state`: `idle`, `previewing`, `pinned`. |
+| `source-chips-header` | 44px row: `title-4` label and a `label-mono` count ("4 cited"). |
+| `source-chips-chip` | `<button>`, 28px (44px on touch), `rounded-control`, 4px left padding so the 20px mark (`rounded-inner`) nests concentrically. Shows the domain (`caption-4`, truncates at 144px, full title in `title`). |
+| `source-chips-mark` | The citation number in mono on a 20px tile. Quiet when idle, full text colour while previewed, ink fill (`bg-fg text-bg`) when pinned. |
+| `source-chips-panel` | `bg-surface-raised`, one hairline above it. The hint and every preview share one grid cell. |
+| `source-chips-preview` | Meta row (mark, domain, `<time>` in mono, "Pinned" label), the title as a link that opens in a new tab, and the passage. |
+| `source-chips-quote` | `<blockquote>` with a 1px `border-strong` rule on the left, `body-6`, `fg-muted`. |
+| `source-chips-cite` | `<mark>` around `cite` inside `snippet`: `tone-accent-fill`, text in `fg`. The only use of the accent. |
+
+Mono is used only for data: the numbers and the date.
 
 ## 2. Behaviour
 
 - Hover (mouse) or focus a chip to preview its source. Click or tap to pin it; click again to unpin.
-- Moving the pointer from a chip into the panel keeps the preview, so you can reach the link.
-- Arrow Left/Right, Home and End move between chips. Tab moves from the chips to the link in the panel.
+- Moving the pointer from a chip into the preview keeps it open, so you can reach the link.
+- The chips are one tab stop (roving `tabindex`). Arrow Left/Right, Home and End move between chips. Escape clears the preview and unpins. Tab moves on to the link in the preview.
+- The default example adds inline markers in the answer text. A marker and its chip share one pinned state through the controlled API (`activeId` and `onActiveChange`).
 
-The preview is an inline disclosure, not a floating popover: it cannot be clipped on a narrow screen and it works with touch.
+The preview is an inline disclosure, not a floating popover: it cannot be clipped on a narrow screen, and it works with touch.
 
 ## 3. Motion and layout stability
 
-Every preview is mounted in one grid cell, so the panel is always as tall as the tallest preview. Changing the source cross-fades with opacity and a 4px translate (200 ms in, 150 ms out). Nothing below the component moves. Hidden previews are `inert`. Chips scale to 0.96 while pressed.
+Every preview is mounted in one grid cell, so the area is always as tall as the tallest preview. Changing the source cross-fades with opacity and a 4px translate (200 ms in, 150 ms out). The "Pinned" label is always rendered and only fades. Nothing below the component moves. Chips and marks change colour in 150 ms. Chips scale to 0.97 while pressed. All of it is off with reduced motion.
 
-## 4. API
+## 4. Accessibility
+
+- Chips are `<button aria-pressed>` with `aria-controls` on the panel and a full label ("Source 3: src/billing/totals.ts, github.com").
+- Pinned is shown by the ink mark, the "Pinned" label and `aria-pressed`, not by colour alone.
+- Hidden previews are `inert` and `aria-hidden`.
+- Focus ring: `ring-2 ring-ring` with an offset on the surface.
+
+## 5. API
 
 ```tsx
 <SourceChips
-  sources={[{ id, title, url, domain?, snippet? }]}
+  sources={[{ id, title, url, domain?, snippet?, cite?, date?, dateTime? }]}
   activeId / defaultActiveId / onActiveChange   // the pinned source, or null
   label="Sources"
 />
 ```
 
-## 5. Open items
+`cite` must be an exact substring of `snippet`. If it is not found, nothing is marked. `date` is display text, so the server and the browser render the same string.
 
-- No favicon images: the tile is a letter, so the component needs no network request.
+## 6. Performance
+
+DOM only, no effects, no network requests. State changes only on hover, focus and click.
+
+## 7. Open items
+
+- No favicon images: the mark is the citation number, so the component needs no network request.

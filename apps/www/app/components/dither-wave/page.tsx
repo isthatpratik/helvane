@@ -1,63 +1,50 @@
 "use client";
 
-import { DITHER_WAVE_COLORS, type DitherWaveProps } from "@helvane/ui/motion/dither-wave";
 import DitherWaveCards from "@helvane/ui/motion/dither-wave/examples/default";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
-const PRESETS: { name: string; wave: Partial<DitherWaveProps> }[] = [
-  { name: "Original", wave: {} },
-  { name: "Ember", wave: { colors: DITHER_WAVE_COLORS.ember, shape: "circle", easing: "smooth" } },
-  { name: "Nebula dots", wave: { colors: DITHER_WAVE_COLORS.nebula, dot: "circle", pitch: 6, trail: 200 } },
-  {
-    name: "Scanline",
-    wave: { colors: DITHER_WAVE_COLORS.sunset, shape: "horizontal", pitch: 3, trail: 260, easing: "linear", frame: false },
-  },
-];
-
-export default function DitherWaveQA() {
-  const [autoPlay, setAutoPlay] = useState(true);
-  const [preset, setPreset] = useState(0);
-  const [replayKey, setReplayKey] = useState(0);
-  const current = PRESETS[preset] ?? PRESETS[0];
+export default function DitherWavePage() {
+  const [autoPlay, setAutoPlay] = useState(false);
+  const [resetKey, setResetKey] = useState(0);
 
   return (
     <div data-slot="demo">
       <div data-slot="demo-controls" className="flex flex-wrap items-center justify-end gap-2 px-4 pt-4">
-        <div className="flex flex-wrap gap-2">
-          <Toggle onClick={() => setAutoPlay(!autoPlay)}>{autoPlay ? "Autoplay on" : "Autoplay off"}</Toggle>
-          <Toggle onClick={() => setReplayKey(replayKey + 1)}>Replay</Toggle>
-        </div>
+        <Control
+          aria-pressed={autoPlay}
+          onClick={() => {
+            if (autoPlay) setResetKey((k) => k + 1);
+            setAutoPlay(!autoPlay);
+          }}
+        >
+          <span
+            aria-hidden
+            className={`size-1.5 rounded-full transition-[background-color] duration-200 ease-standard ${autoPlay ? "bg-accent" : "bg-fg-faint"}`}
+          />
+          Autoplay
+        </Control>
+        <Control
+          onClick={() => {
+            setAutoPlay(false);
+            setResetKey((k) => k + 1);
+          }}
+        >
+          Reset
+        </Control>
       </div>
-      <div className="mx-auto mt-6 flex max-w-3xl flex-wrap gap-2 px-6" role="tablist" aria-label="Preset">
-        {PRESETS.map((p, i) => (
-          <button
-            key={p.name}
-            type="button"
-            role="tab"
-            aria-selected={i === preset}
-            onClick={() => {
-              setPreset(i);
-              setReplayKey(replayKey + 1);
-            }}
-            className="caption-4 rounded-md border border-border px-3 py-2 text-fg-muted transition-[color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96] aria-selected:bg-surface aria-selected:text-fg"
-          >
-            {p.name}
-          </button>
-        ))}
-      </div>
-      <div className="grid min-h-[70dvh] grid-cols-[minmax(0,1fr)] place-items-center px-6 py-10">
-        <DitherWaveCards autoPlay={autoPlay} replayKey={replayKey} wave={current?.wave} />
+      <div className="grid min-h-[32rem] grid-cols-[minmax(0,1fr)] place-items-center px-4 py-10 sm:px-8">
+        <DitherWaveCards autoPlay={autoPlay} resetKey={resetKey} />
       </div>
     </div>
   );
 }
 
-function Toggle({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+function Control({ children, ...props }: { children: ReactNode } & React.ComponentProps<"button">) {
   return (
     <button
       type="button"
-      onClick={onClick}
-      className="caption-4 rounded-md border border-border bg-surface px-3 py-2 text-fg-muted transition-[color,scale] duration-200 ease-standard hover:text-fg active:scale-[0.96]"
+      {...props}
+      className="inline-flex items-center gap-2 caption-4 rounded-control border border-border bg-surface px-3 py-2 text-fg-muted transition-[color,scale] duration-200 ease-standard hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.96] pointer-coarse:min-h-11"
     >
       {children}
     </button>

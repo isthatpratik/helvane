@@ -1,110 +1,136 @@
 # Approval Gate: design and motion spec
 
-An inline card where an agent asks your permission before it acts. You see what it wants to do, why, and the exact diff or command. You reject with a click, or approve by holding the button.
+A card where an agent asks your permission before it acts. You see what it wants to do, why, and exactly what will happen. You reject with a click, or approve by holding the button. Then the card shows the run, step by step, and ends as a receipt.
 
 - **Code:** `packages/ui/src/ai/approval-gate/approval-gate.tsx` (one file)
 - **Demo data:** `packages/ui/src/ai/approval-gate/examples/default.tsx`
-- **Live QA page:** `pnpm dev`, then http://localhost:3100/components/approval-gate
+- **Live page:** `pnpm dev`, then http://localhost:3100/components/approval-gate
 - **Category:** AI patterns · **Style:** Calm
 
 ---
 
-## 1. Anatomy
+## 1. The flow
+
+| State (`data-state`) | What you see |
+|---|---|
+| `pending` | The request: eyebrow, title, reason, summary well (figure, rows, diff). Reject and "Hold to approve". |
+| `running` | The body and buttons blur. A halftone accent glow rises from the bottom edge. A spinner and the current named step sit over the blur ("Issuing the refund…", "Step 2 of 3"). |
+| `approved` | The receipt. Same layout: the title and reason change to the result, the figure takes the success tone, the footer says how long the run took and offers Undo and View log. |
+| `rejected` | The request stays readable but dims. The footer says "Nothing ran" and offers "Review again". |
+| `error` | The body stays blurred. The error message replaces the step line. Back and Retry. |
+
+The layout is the same in every state, so the card does not change height between states (the receipt can differ only if `result.details` has a different number of rows).
+
+---
+
+## 2. Anatomy
 
 ```
-┌──────────────────────────────────────────────────────────┐
-│ ⛨ TALLY NEEDS APPROVAL                                   │ ← eyebrow     label-mono, fg-subtle
-│                                                          │   12px
-│ Run the invoice totals migration on staging              │ ← title       Title 4
-│ Totals are rounded per line today. This stores one…      │ ← reason      Body 6, fg-muted
-│ ┌──────────────────────────────────────────────────────┐ │
-│ │ db/migrations/0042_invoice_totals.sql                │ │ ← preview label  Caption 5 mono
-│ ├──────────────────────────────────────────────────────┤ │
-│ │   ALTER TABLE invoices                               │ │ ← context line
-│ │ − DROP COLUMN line_rounding,                         │ │ ← removed: − marker + danger tint
-│ │ + ADD COLUMN total_minor bigint …                    │ │ ← added:   + marker + success tint
-│ └──────────────────────────────────────────────────────┘ │
-│ Hold to approve                    [ Reject ] [✓ Approve]│ ← actions     h 32
-└──────────────────────────────────────────────────────────┘   card: max 480, padding 16
-
-Resolved:
-┌──────────────────────────────────────────────────────────┐
-│ [✓] Approved  Run the invoice totals migration on staging│ ← one quiet line
-└──────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────┐ card: rounded-overlay (20), padding 8
+│  ⛨ LEDGER NEEDS APPROVAL                       │ eyebrow: icon + label-mono
+│  Refund order #4821                            │ title: title-3
+│  Ana was charged twice for the same order…     │ reason: body-6, fg-muted
+│ ┌────────────────────────────────────────────┐ │ summary well: rounded-container (12)
+│ │ Refund amount                              │ │
+│ │ $1,240.00                                  │ │ highlight: display-3, tabular-nums
+│ │ Customer                         Ana Ruiz  │ │ details: <dl>, no dividers
+│ │ Order                               #4821  │ │
+│ │ ┌────────────────────────────────────────┐ │ │ preview (optional): rounded-control (8)
+│ │ │ db/migrations/0042.sql  + − diff lines │ │ │
+│ │ └────────────────────────────────────────┘ │ │
+│ └────────────────────────────────────────────┘ │
+│ [      Reject      ] [ ✓ Hold to refund      ] │ footer: h-40 (44 on touch), rounded-container
+└────────────────────────────────────────────────┘
 ```
 
 | Part (`data-slot`) | Spec |
 |---|---|
-| `approval-gate` | `<section>` labelled by the title. `bg-surface`, 1px `border`, `rounded-card` (16px), no shadow. `data-state` = `pending`, `approved` or `rejected`. |
-| `approval-gate-header` | 14px shield icon in `tone-accent-fg` + "{agentName} needs approval" in `label-mono`. |
-| `approval-gate-title` | Title 4, `fg`. |
-| `approval-gate-reason` | Body 6, `fg-muted`, `text-pretty`. |
-| `approval-gate-preview` | `<figure>` in `bg-surface-raised`, `rounded-control` (8px, smaller than the 16px card it sits in). Optional mono caption with a hairline under it. Long lines scroll sideways. |
-| `approval-gate-line` | Caption 5 mono. `data-kind` = `add`, `remove`, `context` or `command`. Markers `+`, `−`, `$` sit in a fixed gutter. Added and removed lines get a tone tint. Screen readers hear "Added:", "Removed:" or "Command:". |
-| `approval-gate-hint` | Caption 5, `fg-subtle`. Turns `fg` for 1.6 s after a tap that was too short. |
-| `approval-gate-reject` | 32px button, `rounded-control`, `border-strong`. Normal click. |
-| `approval-gate-approve` | 32px button (44px on touch), the inverted ink fill (`bg-fg text-bg`). The hold timer is a light wash with a 2px accent rule along the bottom. `data-state` = `idle`, `holding` or `armed`. |
-| `approval-gate-fill` | Inside Approve: a `bg-surface/35` layer that grows from the left with `scaleX`. |
-| `approval-gate-summary` | Resolved line: 20px tone tile with a check or cross, a status word, and the title (truncated). Focusable with `tabIndex=-1`. |
+| `approval-gate` | `<section>` labelled by the title. `bg-surface`, 1px `border`, `rounded-overlay`, padding 8px, so the 12px well and buttons are concentric. `data-state` is the status. `aria-busy` while running. |
+| `approval-gate-glow` | Decorative, behind the content. Accent halftone dots (6px cell) over a soft accent wash, masked to fade upward. Hidden under reduced motion. |
+| `approval-gate-body` | Header and summary. Blurred and `inert` while running or after an error. |
+| `approval-gate-header` | Eyebrow (icon + word per state), `approval-gate-title` (focusable with `tabIndex=-1`), `approval-gate-reason`. |
+| `approval-gate-summary` | `bg-surface-raised`, `rounded-container`. Holds `approval-gate-highlight`, `approval-gate-details` (`approval-gate-detail` rows) and `approval-gate-preview`. Shown only when one of them has content. |
+| `approval-gate-preview` | Diff or command in mono. `approval-gate-line` has `data-kind` = `add`, `remove`, `context` or `command`. Markers `+`, `−`, `$` carry the meaning; screen readers hear "Added:", "Removed:", "Command:". |
+| `approval-gate-run` | Spinner (`approval-gate-spinner`, drawn by hand) and the step label, or the error icon and message. `data-state` = `running` or `error`. |
+| `approval-gate-footer` | Per state: `approval-gate-reject` + `approval-gate-approve` (with `approval-gate-fill`), or `approval-gate-undo` + `approval-gate-log`, or `approval-gate-reconsider`, or `approval-gate-back` + `approval-gate-retry`. |
 
-Colour is never the only signal: diff lines have markers, and the resolved state has an icon and a word.
+Colour is never the only signal: every state has a word in the eyebrow and an icon, and diff lines have markers.
 
 ---
 
-## 2. Motion
-
-All values live in the `HOLD`, `ROW` and `ROW_BODY` constants.
+## 3. Motion
 
 | Motion | Value |
 |---|---|
-| Hold fill | `scaleX` 0 → 1 over `holdDuration` (default 700 ms, minimum 400), **linear**: it is a timer. |
-| Early release | The fill retracts in 200 ms on `ease-standard`. Fast, because the system is responding. |
-| Press | Both buttons scale to 0.96 while pressed (150 ms). |
-| Pending → resolved | The pending body and the summary are both mounted, each in its own grid row. A decision collapses one row and opens the other: `grid-template-rows` 1fr ↔ 0fr over 300 ms on `ease-standard`. This height change is animated on purpose, so the card and everything below it do not jump in one step. The body that leaves fades and rises 4px in 150 ms; the one that arrives fades in over 200 ms after a 100 ms delay. Both are CSS transitions, so a reset or a second decision reverses them mid-way. The hidden row is `inert`. |
+| Hold fill | `scaleX` 0 to 1 over `holdDuration` (default 700ms, minimum 400), **linear**: it is a timer. Early release retracts it in 200ms on `ease-standard`. A too-short tap changes the label to "Keep holding" for 1.6s. |
+| Press | Buttons scale to 0.97 (150ms). |
+| Blur | Body and footer go to `blur(6px)` and lower opacity over 300ms on `ease-standard`. `filter` animates on purpose: the blur is the "working" signal, it runs once per decision, and reduced motion cuts it. |
+| Glow | Rises from `translateY(100%)` to `25%` with opacity 0 to 1 over 500ms. While running, the dots breathe with a slow opacity pulse (2.4s, ends where it began). On success the glow keeps rising to `-33%` and fades out over 500ms as the receipt lands. On other exits it drops away in 200ms. |
+| Step line | Fades in on each step (200ms). The run overlay appears after 100ms and leaves in 150ms. |
+| Text swaps | Eyebrow, title, reason and footer fade in on mount with `@starting-style` (200ms). |
+| Figure | Colour moves to the success tone over 300ms. |
 
-A `setTimeout` decides when the hold is complete, not `transitionend`. So the hold still works when reduced motion removes transitions. Under reduced motion (`motion-reduce:transition-none`), the swap happens in one step. The hold fill still runs, because it shows time, not movement.
+All are CSS transitions, so a new decision interrupts them mid-way. Under reduced motion every state change is a cut, the glow is hidden and the spinner stands still. The blur stays as a still state. A `setTimeout` decides when the hold is complete, not `transitionend`, so the hold still works without transitions.
 
 ---
 
-## 3. Accessibility
+## 4. Accessibility
 
 | Need | How |
 |---|---|
 | Name | `<section aria-labelledby>` points to the title. |
 | Pointer | Press and hold Approve. Releasing, leaving the button or a cancelled pointer stops the hold. The context menu is blocked on long press. |
-| Keyboard | Hold Space or Enter on Approve. The native click is cancelled on keydown and keyup, so a quick press never approves. Releasing early cancels and shows the hint. |
-| Screen readers | A click with no pointer or key press behind it (`event.detail === 0`) arms the button: the label becomes "Confirm: approve" and the hint reads "Press again to confirm". A second activation approves. Blur disarms it. |
-| Instructions | Approve has `aria-describedby` on the hint, which includes a screen-reader-only sentence about the hold and the two-press path. |
-| Focus | When a decision makes the buttons inert, focus moves to the resolved summary, so it is not lost. Focus ring: `ring-2 ring-ring`, offset 2px. |
-| Announcements | A `role="status"` region says "Approved: …" or "Rejected: …". Only user decisions are announced. |
+| Keyboard | Hold Space or Enter on Approve. The native click is cancelled on keydown and keyup, so a quick press never approves. |
+| Screen readers | A click with no pointer or key press behind it (`event.detail === 0`) arms the button: the label becomes "Confirm: refund". A second activation approves. Blur disarms it. The instructions sit in a screen-reader-only description next to the button, linked with `aria-describedby`. |
+| Click mode | `confirmMode="click"` makes Approve a normal button, for low-risk actions. |
+| Focus | Every decision swaps the footer. If focus was in the card, it moves to the new footer's first button, or to the title while running. Running and error bodies are `inert`. Focus ring: `ring-2 ring-ring`, offset 2px. |
+| Announcements | A polite `role="status"` region announces what the user caused: the decision ("Approved. Checking the original charge"), the end of the run ("Done: Refund sent" or "Run failed: …"), "Rejected: … Nothing ran." and "Back to review". Each step is not announced, to keep it quiet. |
 
 ---
 
-## 4. API
+## 5. API
 
 ```tsx
 <ApprovalGate
-  title="Run the invoice totals migration on staging"
-  reason="Totals are rounded per line today…"
-  preview={{ label: "db/migrations/0042.sql", lines: [{ kind: "add", text: "…" }] }}
-  agentName="Tally"            // default "Agent"
-  holdDuration={700}           // ms, minimum 400
-  approveLabel="Approve"       // also sets the hint: "Hold to approve"
+  agentName="Ledger"                         // default "Agent"
+  title="Refund order #4821"
+  reason="Ana was charged twice…"
+  highlight={{ label: "Refund amount", value: "$1,240.00" }}
+  details={[{ label: "Customer", value: "Ana Ruiz" }, { label: "Order", value: "#4821", mono: true }]}
+  preview={{ label: "Shell", lines: [{ kind: "command", text: "…" }] }}
+  steps={["Checking the original charge", "Issuing the refund", "Emailing the receipt"]}
+  run={async ({ step, signal }) => { await check(); step(1); await refund(); step(2); await email(); }}
+  result={{ title: "Refund sent", description: "…", highlightLabel: "Refunded" }}
+  onUndo={rollBack} undoLabel="Roll back"   // optional
+  logHref="/runs/812"                       // optional
+  confirmMode="hold"                        // or "click"
+  holdDuration={700}                        // ms, minimum 400
+  approveLabel="Refund"                     // the button reads "Hold to refund"
   rejectLabel="Reject"
-  defaultStatus="pending"      // uncontrolled…
-  status={status}              // …or controlled
+  defaultStatus="pending"                   // uncontrolled…
+  status={status} step={1} errorMessage="…" // …or controlled
   onStatusChange={(s) => setStatus(s)}
 />
 ```
 
+- `run` resolves to show the receipt (it may return an `ApprovalResult` that overrides `result`) and throws to show the error. Without `run`, approval goes straight to the receipt.
+- The receipt's "Finished in" time is measured from approval to the end of `run`, unless `result.duration` is set.
+- Compatible with the earlier API: `title`, `reason`, `preview`, `status`, `defaultStatus`, `onStatusChange`, `holdDuration`, `approveLabel`, `rejectLabel` and `agentName` work as before. `ApprovalStatus` gained `running` and `error`. `approved` is now a receipt card, not a one-line summary.
+
 Every other `<section>` prop is passed through, and `className` is merged with `cn()`.
 
-**Content guidelines:** the title says the action in one line. The reason says why in one or two sentences. Keep the preview to 3–8 lines.
+**Content guidelines:** the title says the action in one line. The reason says why in one or two sentences. Use 2–5 detail rows and 3–8 preview lines. Name steps as what the agent is doing now ("Issuing the refund"), not as a percentage.
 
 ---
 
-## 5. Not built yet
+## 6. Performance
 
-- **Undo** on the resolved line, with a short timer.
+Only `transform`, `opacity` and the one-off `filter` blur animate. The glow is CSS gradients with no canvas and no frame loop. Nothing animates while pending, except the hold fill during a hold. The static running sample on the page keeps the spinner and the glow pulse moving; both are paused under reduced motion.
+
+---
+
+## 7. Not built yet
+
+- A countdown on Undo.
 - **Touch screen readers:** VoiceOver on iOS sends a quick tap as a pointer press, so the two-press path does not apply there. Users can use VoiceOver's "double-tap and hold" pass-through gesture. This needs testing on a device.
 - **Automated tests** (behaviour, axe, visual baselines) come with M0's test setup.

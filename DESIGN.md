@@ -125,5 +125,4 @@ Known gap: the execution plan lists `ease-standard` as `cubic-bezier(0.2, 0, 0, 
 
 ## 6. Known design debt
 
-- [packages/ui/src/motion/dither-wave/examples/default.tsx](packages/ui/src/motion/dither-wave/examples/default.tsx) uses arbitrary values (`text-[15px]`, `h-[42px]`, `rounded-[26px]`). These came from the original prototype. Replace them with tokens during M1, with a visual review.
 - There are no control-height tokens yet. Tokens are hand-written CSS until the token pipeline (M0.3) generates them from Figma.

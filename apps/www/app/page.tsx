@@ -2,10 +2,11 @@ import { Hero } from "./hero";
 import ApprovalGateDefault from "@helvane/ui/ai/approval-gate/examples/default";
 import PhaseTickerDefault from "@helvane/ui/ai/phase-ticker/examples/default";
 import SourceChipsDefault from "@helvane/ui/ai/source-chips/examples/default";
+import SheetFillDefault from "@helvane/ui/ai/sheet-fill/examples/default";
+import ActionDeckDefault from "@helvane/ui/ai/action-deck/examples/default";
 import CapsuleBarsDefault from "@helvane/ui/charts/capsule-bars/examples/default";
-import ArcGaugeDefault from "@helvane/ui/charts/arc-gauge/examples/default";
-import DotWaffleDefault from "@helvane/ui/charts/dot-waffle/examples/default";
 import DitherWaveCards from "@helvane/ui/motion/dither-wave/examples/default";
+import DotSculptureFeatures from "@helvane/ui/motion/dot-sculpture/examples/default";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { ArrowRight, ArrowUpRight } from "runeicons-react";
@@ -22,9 +23,10 @@ const SHOWCASE: { slug: string; node: ReactNode; span: string; fill?: boolean }[
   { slug: "approval-gate", node: <ApprovalGateDefault />, span: "lg:col-span-5 lg:row-span-2" },
   { slug: "capsule-bars", node: <CapsuleBarsDefault />, span: "lg:col-span-7", fill: true },
   { slug: "phase-ticker", node: <PhaseTickerDefault />, span: "lg:col-span-7", fill: true },
-  { slug: "dot-waffle", node: <DotWaffleDefault />, span: "lg:col-span-4", fill: true },
-  { slug: "arc-gauge", node: <ArcGaugeDefault />, span: "lg:col-span-4", fill: true },
-  { slug: "source-chips", node: <SourceChipsDefault />, span: "lg:col-span-4" },
+  { slug: "sheet-fill", node: <SheetFillDefault />, span: "lg:col-span-12", fill: true },
+  { slug: "source-chips", node: <SourceChipsDefault />, span: "lg:col-span-6", fill: true },
+  { slug: "action-deck", node: <ActionDeckDefault />, span: "lg:col-span-6", fill: true },
+  { slug: "dot-sculpture", node: <DotSculptureFeatures />, span: "lg:col-span-12", fill: true },
 ];
 
 const PRINCIPLES = [
@@ -86,7 +88,7 @@ export default function Home() {
             <div>
               <Eyebrow>Selected components</Eyebrow>
               <h2 id="components-title" className="display-2 mt-3 max-w-3xl text-balance">
-                Seven pieces, running live. <span className="text-fg-muted">Try them here.</span>
+                Eight pieces, running live. <span className="text-fg-muted">Try them here.</span>
               </h2>
             </div>
             <ViewAll />
