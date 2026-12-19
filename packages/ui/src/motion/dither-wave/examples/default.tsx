@@ -1,247 +1,324 @@
 "use client";
 
-import { Globe, ShieldCheck, Zap } from "runeicons-react";
+import { cn } from "@helvane/core";
+import { ArrowUpRight, CircleCheckPixelated, SendPixelated } from "runeicons-react";
 import { type ReactNode, type Ref, useCallback, useEffect, useRef } from "react";
-import { DITHER_WAVE_COLORS, DitherWave, type DitherWaveHandle, type DitherWaveProps } from "../dither-wave";
+import { DitherWave, type DitherWaveHandle, type DitherWaveProps } from "../dither-wave";
 
 /*
- * Three cards, each a state change: `children` is the first state, `reveal` the next.
- * The button marked data-dw-origin is where the wave starts. Elements marked data-dw are
- * pulled and split as the wave takes them, and rise in as it reaches the next state.
+ * Three cards, each a state change. `children` is the first state and `reveal` the next.
+ * The button marked data-dw-origin is where the wave starts: it turns to dots, then the
+ * wave leaves it and crosses the card. Elements marked data-dw are pulled and split as
+ * the wave takes them, and rise in as it uncovers the next state.
+ * Nothing plays on its own: each card plays when you press its button.
+ *
+ *   <DitherWave trigger="origin" cover="auto" reveal={<NextState />}>
+ *     <FirstState />  (holds a <button data-dw-origin>)
+ *   </DitherWave>
  */
 
-/** The values the effect was tuned to. */
-const TUNED = { pitch: 4.4, duration: 1500, fadeOut: 1100, easing: "cubic", flicker: 70 } as const;
-/** Each card presses a beat apart. */
-const STARTS = [500, 560, 760];
-/** One loop of the board, in ms. */
-const CYCLE = 6200;
+/** Wave colours from the theme: accent into the chart ramp. Read at the start of each play, so they follow light and dark. */
+export const THEME_RAMP = ["var(--hv-color-accent)", "var(--hv-chart-1)", "var(--hv-chart-5)", "var(--hv-chart-2)"] as const;
+
+/** The values the effect was tuned to for these cards. */
+const TUNED = { pitch: 4, trail: 110, delay: 280, duration: 1500, fadeOut: 1100, easing: "cubic", flicker: 90 } as const;
+const BASE = { trigger: "origin", cover: "auto", glitch: true, colors: THEME_RAMP, ...TUNED } as const;
+/** With autoplay or replay, each card is pressed a beat apart, in ms. */
+const STARTS = [400, 520, 760];
+/** One autoplay round, in ms. */
+const CYCLE = 6000;
 
 type CardProps = Omit<DitherWaveProps, "children" | "reveal"> & { ref?: Ref<DitherWaveHandle> };
 
-const card = "rounded-[26px] bg-surface text-fg shadow-card overflow-hidden";
-const face = "flex h-full flex-col p-5 text-[15px] leading-snug";
-const btn =
-  "group/btn mt-auto flex h-[42px] items-center justify-center rounded-full bg-fg text-[14.5px] font-semibold text-bg transition-transform duration-200 ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[dw-pressed]:[background:conic-gradient(var(--hv-color-fg)_25%,var(--hv-color-surface)_0_50%,var(--hv-color-fg)_0_75%,var(--hv-color-surface)_0)_0_0/4px_4px] data-[dw-pressed]:text-fg";
-const btnLabel = "rounded group-data-[dw-pressed]/btn:bg-fg group-data-[dw-pressed]/btn:px-1.5 group-data-[dw-pressed]/btn:text-bg";
-const btnDone = "mt-auto flex h-[42px] items-center justify-center rounded-full bg-surface-raised text-[14.5px] font-medium text-fg shadow-[inset_0_0_0_1px_var(--hv-color-border)]";
+/* ── Shared parts ─────────────────────────────────────────────────────── */
 
-function Row({ k, v, tone }: { k: string; v: string; tone?: "success" | "danger" }) {
+const card = "border border-border bg-surface text-fg";
+/** The pressed origin turns into a 4px checker of dots in the text colour, before the wave leaves it. */
+const dotted =
+  "data-[dw-pressed]:[background:conic-gradient(var(--hv-color-fg)_25%,transparent_0_50%,var(--hv-color-fg)_0_75%,transparent_0)_0_0/4px_4px]";
+const press =
+  "transition-[scale,background-color,color] duration-150 ease-standard active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:active:scale-100";
+const primary = cn("group/btn flex h-10 w-full items-center justify-center gap-1.5 rounded-control bg-fg title-4 text-bg pointer-coarse:h-11", press, dotted);
+const secondary = cn(
+  "group/btn flex h-10 w-full items-center justify-center gap-1.5 rounded-control bg-surface-raised title-4 text-fg hover:bg-fg-faint pointer-coarse:h-11",
+  press,
+  dotted,
+);
+/** The label stays readable on the dots. */
+const label = "rounded-inner px-1 group-data-[dw-pressed]/btn:bg-surface group-data-[dw-pressed]/btn:text-fg";
+
+function Hero({ value, unit }: { value: string; unit: string }) {
   return (
-    <div className="flex justify-between gap-2.5 border-border border-t py-[11px] text-[13.5px] first:border-t-0">
-      <span className="text-fg-muted">{k}</span>
-      <b className={tone === "success" ? "font-medium text-tone-success-fg" : tone === "danger" ? "font-medium text-tone-danger-fg" : "font-medium"}>
-        {v}
-      </b>
+    <div data-dw className="flex items-baseline justify-center gap-1.5">
+      <span className="font-mono display-3 tabular-nums">{value}</span>
+      <span className="caption-5 text-fg-muted">{unit}</span>
     </div>
   );
 }
 
-function Rows({ children }: { children: ReactNode }) {
+function Well({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div data-dw className="mt-3.5 rounded-2xl bg-surface-raised px-3.5 py-0.5 shadow-[inset_0_0_0_1px_var(--hv-color-border)]">
+    <div data-dw className={cn("rounded-control bg-surface-raised px-3 py-1", className)}>
       {children}
     </div>
   );
 }
 
-function Num({ value, label }: { value: string; label: string }) {
+function Row({ k, v }: { k: string; v: ReactNode }) {
   return (
-    <div data-dw className="mt-1 flex items-baseline justify-center gap-2">
-      <b className="font-mono text-[38px] font-bold leading-none tracking-tight tabular-nums">{value}</b>
-      <span className="text-sm text-fg-muted">{label}</span>
+    <div className="flex items-baseline justify-between gap-3 py-2">
+      <span className="caption-5 text-fg-muted">{k}</span>
+      <span className="truncate caption-4 tabular-nums">{v}</span>
     </div>
   );
 }
 
-const base = { trigger: "origin", cover: "auto", glitch: true, ...TUNED } as const;
+function Icon({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <span data-dw aria-hidden className={cn("inline-flex shrink-0", className)}>
+      {children}
+    </span>
+  );
+}
 
-export function AuditCard({ className, ...p }: CardProps) {
+/** Bar widths for the boarding pass code: bar, gap, bar, gap… Fixed, so server and client draw the same. */
+const BARS = [2, 1, 1, 2, 3, 1, 1, 1, 2, 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 1, 2, 2, 1, 1, 3, 2, 1, 1, 1, 3, 1, 2, 2, 1, 1, 2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 2];
+const BAR_TOTAL = BARS.reduce((s, n) => s + n, 0);
+
+function Barcode() {
+  let x = 0;
+  return (
+    <svg data-dw aria-hidden viewBox={`0 0 ${BAR_TOTAL} 10`} preserveAspectRatio="none" className="block h-8 w-full text-fg">
+      {BARS.map((w, i) => {
+        const at = x;
+        x += w;
+        return i % 2 === 0 ? <rect key={at} x={at} y={0} width={w} height={10} fill="currentColor" /> : null;
+      })}
+    </svg>
+  );
+}
+
+/* ── Boarding pass ────────────────────────────────────────────────────── */
+
+const passFace = "flex h-full flex-col p-3";
+const passTop = "flex flex-1 flex-col items-center justify-center gap-1.5 px-2 pt-5 pb-6 text-center";
+
+export function BoardingCard({ className, ...p }: CardProps) {
   return (
     <DitherWave
-      {...base}
-      colors={DITHER_WAVE_COLORS.aurora}
-      radius={26}
+      {...BASE}
       {...p}
-      className={`${card} h-[356px] ${className ?? ""}`}
+      className={cn(card, "rounded-overlay", className)}
       reveal={
-        <div className={face}>
-          <span data-dw aria-hidden className="mx-auto inline-flex text-tone-success-fg">
-            <ShieldCheck size={46} />
-          </span>
-          <div className="text-center">
-            <div data-dw className="mt-2.5 text-[13.5px] text-fg-muted">
-              Score · example.com
-            </div>
-            <Num value="95" label="out of 100" />
+        <div className={passFace}>
+          <div className={passTop}>
+            <Icon className="mb-1 text-accent-fg">
+              <CircleCheckPixelated size={28} />
+            </Icon>
+            <p data-dw className="caption-5 text-fg-muted">
+              Boarding pass · Inês Duarte
+            </p>
+            <Hero value="07:25" unit="boarding" />
           </div>
-          <Rows>
-            <Row k="Grade" v="A, strong" tone="success" />
-            <Row k="Slow pages" v="3" tone="danger" />
-            <Row k="Issues" v="7, none critical" />
-          </Rows>
-          <div data-dw className={btnDone}>
-            View issues
-          </div>
+          <Well className="pt-2 pb-3">
+            <dl className="grid grid-cols-3 gap-2 pb-3">
+              <div>
+                <dt className="caption-5 text-fg-muted">Gate</dt>
+                <dd className="caption-4">C14</dd>
+              </div>
+              <div className="text-center">
+                <dt className="caption-5 text-fg-muted">Seat</dt>
+                <dd className="caption-4">21C</dd>
+              </div>
+              <div className="text-right">
+                <dt className="caption-5 text-fg-muted">Group</dt>
+                <dd className="caption-4">2</dd>
+              </div>
+            </dl>
+            <Barcode />
+          </Well>
+          <button type="button" data-dw className={cn(secondary, "mt-3")}>
+            Add to wallet
+          </button>
         </div>
       }
     >
-      <div className={face}>
-        <span data-dw aria-hidden className="mx-auto inline-flex">
-          <Globe size={30} />
+      <div className={passFace}>
+        <div className={passTop}>
+          <Icon className="mb-1 text-fg">
+            <SendPixelated size={28} />
+          </Icon>
+          <p data-dw className="caption-5 text-fg-muted">
+            FR 418 · Porto to Berlin
+          </p>
+          <Hero value="07:55" unit="departs" />
+        </div>
+        <Well>
+          <Row k="Passenger" v="Inês Duarte" />
+          <Row k="Seat" v="21C · Aisle" />
+          <Row k="Bags" v="1 cabin, 1 checked" />
+        </Well>
+        <button type="button" data-dw data-dw-origin className={cn(primary, "mt-3")}>
+          <span className={label}>Check in</span>
+        </button>
+      </div>
+    </DitherWave>
+  );
+}
+
+/* ── Release ──────────────────────────────────────────────────────────── */
+
+const releaseFace = "flex h-full flex-col p-3";
+const releaseHead = "flex items-center justify-between gap-3 px-1 pt-1";
+
+export function ReleaseCard({ className, ...p }: CardProps) {
+  return (
+    <DitherWave
+      {...BASE}
+      {...p}
+      className={cn(card, "rounded-overlay", className)}
+      reveal={
+        <div className={releaseFace}>
+          <div className={releaseHead}>
+            <span data-dw className="inline-flex items-center gap-2 title-4">
+              <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+              Live in production
+            </span>
+            <span data-dw className="caption-5 text-fg-subtle tabular-nums">
+              Took 41 s
+            </span>
+          </div>
+          <div className="flex flex-1 items-center justify-center py-5">
+            <Hero value="3.1.0" unit="is live" />
+          </div>
+          <Well>
+            <Row k="Traffic" v="100%" />
+            <Row k="Roll back to" v="3.0.2, one click" />
+          </Well>
+          <button type="button" data-dw className={cn(secondary, "mt-3")}>
+            Open site
+            <span aria-hidden className="inline-flex shrink-0 text-fg-muted">
+              <ArrowUpRight size={14} />
+            </span>
+          </button>
+        </div>
+      }
+    >
+      <div className={releaseFace}>
+        <div className={releaseHead}>
+          <span data-dw className="title-4">
+            Release to production
+          </span>
+          <span data-dw className="font-mono caption-5 text-fg-subtle">
+            helvane-docs
+          </span>
+        </div>
+        <div className="flex flex-1 items-center justify-center py-5">
+          <Hero value="3.1.0" unit="ready" />
+        </div>
+        <Well>
+          <Row k="Changes" v="18 commits from main" />
+          <Row k="Checks" v="31 of 31 passed" />
+        </Well>
+        <button type="button" data-dw data-dw-origin className={cn(primary, "mt-3")}>
+          <span className={label}>Release 3.1.0</span>
+        </button>
+      </div>
+    </DitherWave>
+  );
+}
+
+/* ── Call ─────────────────────────────────────────────────────────────── */
+
+const PEOPLE = [
+  { initials: "NA", tone: "bg-tone-accent-fill text-tone-accent-fg" },
+  { initials: "SM", tone: "bg-tone-info-fill text-tone-info-fg" },
+  { initials: "KO", tone: "bg-tone-warning-fill text-tone-warning-fg" },
+];
+
+function Faces({ withYou }: { withYou?: boolean }) {
+  const list = withYou ? [...PEOPLE, { initials: "You", tone: "bg-fg text-bg" }] : PEOPLE;
+  return (
+    <span data-dw aria-hidden className="flex shrink-0 -space-x-1.5">
+      {list.map((p) => (
+        <span key={p.initials} className={cn("grid size-8 place-items-center rounded-full label-mono ring-2 ring-surface", p.tone)}>
+          {p.initials}
         </span>
-        <div className="text-center">
-          <div data-dw className="mt-2.5 text-[13.5px] text-fg-muted">
-            Site audit · example.com
-          </div>
-          <Num value="12" label="checks ready" />
-        </div>
-        <Rows>
-          <Row k="Target" v="example.com" />
-          <Row k="Checks" v="Speed and accessibility" />
-          <Row k="Agent" v="Online" />
-        </Rows>
-        <button type="button" data-dw data-dw-origin className={btn}>
-          <span className={btnLabel}>Run audit</span>
-        </button>
-      </div>
-    </DitherWave>
+      ))}
+    </span>
   );
 }
 
-export function ReportCard({ className, ...p }: CardProps) {
-  return (
-    <DitherWave
-      {...base}
-      colors={DITHER_WAVE_COLORS.lime}
-      radius={26}
-      {...p}
-      className={`${card} h-[270px] ${className ?? ""}`}
-      reveal={
-        <div className={face}>
-          <div className="flex items-center justify-between text-sm font-medium">
-            <span data-dw className="inline-flex items-center gap-[7px]">
-              <i className="size-[9px] bg-tone-success-fg shadow-[0_0_10px_var(--hv-tone-success-fg)]" />
-              Report ready
-            </span>
-            <small data-dw className="text-[13px] font-normal text-fg-subtle">
-              example.com
-            </small>
-          </div>
-          <div className="mt-3.5">
-            <Num value="PDF" label="ready" />
-          </div>
-          <Rows>
-            <Row k="Covers" v="Score, issues and fixes" />
-            <Row k="Grade" v="A · 95 / 100" tone="success" />
-          </Rows>
-          <div data-dw className={`${btnDone} mt-3.5`}>
-            Download report
-          </div>
-        </div>
-      }
-    >
-      <div className={face}>
-        <div className="flex items-center justify-between text-sm font-medium">
-          <span data-dw>Audit report</span>
-          <small data-dw className="text-[13px] font-normal text-fg-subtle">
-            example.com
-          </small>
-        </div>
-        <div className="mt-3.5">
-          <Num value="PDF" label="not generated" />
-        </div>
-        <Rows>
-          <Row k="Covers" v="Score, issues and fixes" />
-          <Row k="Access" v="Your team" />
-        </Rows>
-        <button type="button" data-dw data-dw-origin className={`${btn} mt-3.5`}>
-          <span className={btnLabel}>Generate report</span>
-        </button>
-      </div>
-    </DitherWave>
-  );
-}
+const callFace = "flex h-full items-center gap-3 py-2 pr-2 pl-2.5";
+const pill = "h-9 w-auto shrink-0 rounded-full px-4 pointer-coarse:h-11";
 
-export function AskCard({ className, ...p }: CardProps) {
-  const row = "flex h-full items-center gap-3 py-3 pr-3 pl-3.5";
-  const tile = "grid size-[42px] flex-none place-items-center rounded-xl bg-surface-raised shadow-[inset_0_0_0_1px_var(--hv-color-border)]";
+export function CallCard({ className, ...p }: CardProps) {
   return (
     <DitherWave
-      {...base}
-      colors={DITHER_WAVE_COLORS.lagoon}
-      radius={26}
+      {...BASE}
       {...p}
-      className={`${card} h-[70px] ${className ?? ""}`}
+      className={cn(card, "rounded-full", className)}
       reveal={
-        <div className={row}>
-          <span data-dw className={tile}>
-            <span aria-hidden className="inline-flex text-tone-success-fg">
-              <Zap size={20} />
-            </span>
-          </span>
+        <div className={callFace}>
+          <Faces withYou />
           <div className="min-w-0 flex-1">
-            <b data-dw className="block text-[14.5px] font-semibold">
-              Answered
-            </b>
-            <small data-dw className="block text-[13px] text-fg-subtle">
-              12 checks reviewed · 18.6 s
-            </small>
+            <p data-dw className="flex items-center gap-1.5 title-4">
+              <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+              You&apos;re in
+            </p>
+            <p data-dw className="truncate caption-5 text-fg-muted">
+              Design review · 4 on the call
+            </p>
           </div>
-          <div data-dw className="flex h-9 items-center rounded-full bg-surface-raised px-[18px] text-sm font-medium shadow-[inset_0_0_0_1px_var(--hv-color-border)]">
-            Open
-          </div>
+          <button type="button" data-dw data-dw-origin className={cn(secondary, pill)}>
+            <span className={label}>Leave</span>
+          </button>
         </div>
       }
     >
-      <div className={row}>
-        <span data-dw className={tile}>
-          <span aria-hidden className="inline-flex">
-            <Zap size={20} />
-          </span>
-        </span>
+      <div className={callFace}>
+        <Faces />
         <div className="min-w-0 flex-1">
-          <b data-dw className="block text-[14.5px] font-semibold">
-            Assistant
-          </b>
-          <small data-dw className="block text-[13px] text-fg-subtle">
-            Waiting for the audit
-          </small>
+          <p data-dw className="truncate title-4">
+            Design review
+          </p>
+          <p data-dw className="truncate caption-5 text-fg-muted">
+            Noor, Sam and Kai are waiting
+          </p>
         </div>
-        <button
-          type="button"
-          data-dw
-          data-dw-origin
-          className={`${btn.replace("mt-auto ", "").replace("h-[42px]", "h-9")} px-[18px] text-sm`}
-        >
-          <span className={btnLabel}>Ask</span>
+        <button type="button" data-dw data-dw-origin className={cn(primary, pill)}>
+          <span className={label}>Join</span>
         </button>
       </div>
     </DitherWave>
   );
 }
+
+/* ── The group ────────────────────────────────────────────────────────── */
 
 export interface DitherWaveCardsProps {
-  /** Press the three buttons a beat apart, every 6.2 s. Off with reduced motion. */
+  /** Opt in: press the three buttons a beat apart, every 6 s, while the cards are on-screen. Off by default and with reduced motion. */
   autoPlay?: boolean;
-  /** Change it to reset the cards and play them once. */
+  /** Change it to reset the cards and play all three once. */
   replayKey?: number;
-  /** Passed to every card, e.g. `colors`, `shape`, `dot`. */
+  /** Change it to put every card back in its first state. */
+  resetKey?: number;
+  /** Passed to every card, for example `colors`, `shape` or `dot`. */
   wave?: Partial<CardProps>;
 }
 
-/** The three cards side by side. Click a button to play it, or let them loop. */
-export default function DitherWaveCards({ autoPlay = true, replayKey = 0, wave }: DitherWaveCardsProps) {
+/** A boarding pass, a release card and a call pill. Press a card's button to play its wave. */
+export default function DitherWaveCards({ autoPlay = false, replayKey = 0, resetKey = 0, wave }: DitherWaveCardsProps) {
   const a = useRef<DitherWaveHandle>(null);
   const b = useRef<DitherWaveHandle>(null);
   const c = useRef<DitherWaveHandle>(null);
-  const boardRef = useRef<HTMLDivElement>(null);
-  // Starts true so the first play is not held back before the observer reports.
+  const groupRef = useRef<HTMLDivElement>(null);
   const onScreen = useRef(true);
+  const handles = useCallback(() => [a, b, c].map((r) => r.current).filter((h): h is DitherWaveHandle => h != null), []);
 
-  // Skip autoplay rounds while the board is off-screen, so three canvases do not draw for nobody.
+  // Skip autoplay rounds while the group is off-screen, so three canvases do not draw for nobody.
   useEffect(() => {
-    const el = boardRef.current;
+    const el = groupRef.current;
     if (!el) return;
     const io = new IntersectionObserver(([entry]) => {
       onScreen.current = entry?.isIntersecting ?? true;
@@ -250,17 +327,26 @@ export default function DitherWaveCards({ autoPlay = true, replayKey = 0, wave }
     return () => io.disconnect();
   }, []);
 
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  /** Reset all three, then press their buttons a beat apart. */
   const replay = useCallback(() => {
-    const all = [a, b, c].map((r) => r.current).filter((h): h is DitherWaveHandle => h != null);
-    for (const h of all) h.reset();
-    requestAnimationFrame(() => {
-      for (const h of all) h.play();
-    });
+    timers.current.forEach(clearTimeout);
+    const all = [a, b, c].map((r) => r.current);
+    for (const h of all) h?.reset();
+    timers.current = all.map((h, i) => window.setTimeout(() => h?.play(), STARTS[i]));
   }, []);
 
   useEffect(() => {
     if (replayKey) replay();
   }, [replayKey, replay]);
+
+  useEffect(() => {
+    if (!resetKey) return;
+    timers.current.forEach(clearTimeout);
+    for (const h of handles()) h.reset();
+  }, [resetKey, handles]);
 
   useEffect(() => {
     if (!autoPlay || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -272,11 +358,14 @@ export default function DitherWaveCards({ autoPlay = true, replayKey = 0, wave }
   }, [autoPlay, replay]);
 
   return (
-    <div ref={boardRef} className="grid w-full max-w-[716px] items-start gap-4 sm:grid-cols-[300px_400px] sm:justify-center">
-      <AuditCard ref={a} startDelay={STARTS[0]} {...wave} />
-      <div className="grid gap-4">
-        <ReportCard ref={b} startDelay={STARTS[1]} {...wave} />
-        <AskCard ref={c} startDelay={STARTS[2]} {...wave} />
+    <div
+      ref={groupRef}
+      className="mx-auto grid w-full max-w-sm gap-3 sm:max-w-2xl sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]"
+    >
+      <BoardingCard ref={a} {...wave} />
+      <div className="flex flex-col gap-3">
+        <ReleaseCard ref={b} className="flex-1" {...wave} />
+        <CallCard ref={c} {...wave} />
       </div>
     </div>
   );

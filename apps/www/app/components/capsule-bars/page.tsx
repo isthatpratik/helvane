@@ -5,7 +5,7 @@ import CapsuleBarsDefault from "@helvane/ui/charts/capsule-bars/examples/default
 export default function CapsuleBarsDefaultQA() {
   return (
     <div data-slot="demo" className="pt-8">
-      <div className="mx-auto grid max-w-4xl gap-6 px-6 pb-24 md:grid-cols-2">
+      <div className="mx-auto grid max-w-4xl gap-6 px-6 pb-24 md:grid-cols-2 md:items-start">
         <section className="rounded-card border border-border bg-surface p-6">
           <CapsuleBarsDefault />
         </section>

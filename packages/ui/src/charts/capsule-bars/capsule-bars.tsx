@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@helvane/core";
-import { type ComponentProps, type KeyboardEvent, useId, useMemo, useRef, useState } from "react";
+import { type ComponentProps, type CSSProperties, type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 
 /* ─────────────────────────────────────────────────────────────────────────
  * Types
@@ -31,8 +31,12 @@ export interface CapsuleBarsProps extends Omit<ComponentProps<"div">, "children"
   locale?: string;
   /** Top of the scale. Default: the largest value. */
   max?: number;
-  /** Height of the plot in px. Default 176. */
+  /** Height of the plot in px. Rounded down to a whole number of segments. Default 176. */
   height?: number;
+  /** Height of one segment, gap included, in px. Smaller is finer. Default 6 (a 4px tick and a 2px gap). */
+  pitch?: number;
+  /** Show the change against the previous column next to the readout. Default true. */
+  showChange?: boolean;
   /** The highlighted column id (controlled). */
   activeId?: string;
   /** The highlighted column on first render (uncontrolled). Default: the last column. */
@@ -43,6 +47,15 @@ export interface CapsuleBarsProps extends Omit<ComponentProps<"div">, "children"
 
 /* ─────────────────────────────────────────────────────────────────────────
  * CapsuleBars
+ *
+ * A single series drawn as segmented meter columns. Each column is a stack
+ * of short ticks on a ruled baseline; a value lights the ticks from the
+ * bottom, so heights snap to a quiet, even rhythm. The exact value lives in
+ * the readout, the value tag and the hidden table, not in the bar height.
+ *
+ * One column is highlighted in the accent. A mono tag sits at the top of
+ * the plot with a hairline leader down to the column, and the header
+ * readout counts to the new value when the highlight moves.
  * ───────────────────────────────────────────────────────────────────────── */
 
 export function CapsuleBars({
@@ -53,6 +66,8 @@ export function CapsuleBars({
   locale = "en-US",
   max: maxProp,
   height = 176,
+  pitch = 6,
+  showChange = true,
   activeId: activeProp,
   defaultActiveId,
   onActiveChange,
@@ -65,10 +80,27 @@ export function CapsuleBars({
   const wanted = activeProp ?? activeState;
   // If the data changes and the id is gone, fall back to the last column.
   const active = data.some((d) => d.id === wanted) ? wanted : data[data.length - 1]?.id;
-  const activeDatum = data.find((d) => d.id === active);
+  const at = data.findIndex((d) => d.id === active);
+  const activeDatum = data[at];
+  const prevDatum = at > 0 ? data[at - 1] : undefined;
 
   const fmt = useMemo(() => new Intl.NumberFormat(locale, format), [locale, format]);
+  const pct = useMemo(() => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" }), [locale]);
   const max = Math.max(maxProp ?? 0, ...data.map((d) => d.value), 0) || 1;
+
+  // The plot is a whole number of segments tall, so the ticks line up with the baseline.
+  const step = Math.max(3, Math.round(pitch));
+  const count = Math.max(4, Math.floor(height / step));
+  const plotHeight = count * step;
+
+  // Columns fill from the baseline once, after the first paint.
+  const [filled, setFilled] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setFilled(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const readout = useTween(activeDatum?.value ?? 0, fmt);
 
   function activate(next: string) {
     if (next === active) return;
@@ -79,9 +111,9 @@ export function CapsuleBars({
   // Roving focus: one tab stop, arrow keys walk the columns. Focus moves the highlight.
   function onKey(e: KeyboardEvent<HTMLDivElement>) {
     const buttons = Array.from(plotRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
-    const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    if (at < 0) return;
-    const map: Record<string, number> = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: buttons.length - 1 };
+    const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (i < 0) return;
+    const map: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: buttons.length - 1 };
     const next = map[e.key];
     if (next === undefined) return;
     e.preventDefault();
@@ -97,40 +129,56 @@ export function CapsuleBars({
     );
   }
 
+  const change =
+    showChange && activeDatum && prevDatum && prevDatum.value > 0
+      ? `${pct.format((activeDatum.value - prevDatum.value) / prevDatum.value)} vs ${prevDatum.label}`
+      : null;
+
+  // The mask cuts every column into ticks, counted up from the baseline. Mask images use alpha only.
+  const ticks = {
+    maskImage: `repeating-linear-gradient(to top, #000 0 ${step - 2}px, transparent ${step - 2}px ${step}px)`,
+    height: plotHeight,
+  } satisfies CSSProperties;
+
   return (
     <div
       data-slot="capsule-bars"
       role="figure"
       aria-labelledby={`${id}-title`}
-      className={cn("@container relative flex min-w-0 flex-col gap-4", className)}
+      className={cn("@container relative flex min-w-0 flex-col gap-5", className)}
       {...props}
     >
       <div className="flex flex-col gap-1">
-        <p id={`${id}-title`} data-slot="capsule-bars-title" className="title-4 text-balance">
+        <p id={`${id}-title`} data-slot="capsule-bars-title" className="title-4 text-balance text-fg">
           {title}
         </p>
         {/* Always rendered, so the plot never moves when the highlight changes. */}
         <p data-slot="capsule-bars-readout" aria-hidden className="flex flex-wrap items-baseline gap-x-2">
-          <span className="display-3 text-fg tabular-nums">{fmt.format(activeDatum?.value ?? 0)}</span>
-          <span className="caption-5 text-fg-muted">
-            {unit ? `${unit} · ` : ""}
+          <span ref={readout.ref} className="display-3 text-fg tabular-nums" suppressHydrationWarning>
+            {readout.initial}
+          </span>
+          {unit && <span className="caption-5 text-fg-muted">{unit}</span>}
+          <span className="caption-5 text-fg-subtle tabular-nums">
             {activeDatum?.name ?? activeDatum?.label}
+            {change && <span> · {change}</span>}
           </span>
         </p>
       </div>
 
-      {/* pt-6 keeps room for the value tag above a full-height column. */}
       <div
         ref={plotRef}
         data-slot="capsule-bars-plot"
         role="group"
         aria-label={`${title}: columns`}
         onKeyDown={onKey}
-        className="flex items-stretch gap-1 pt-6 @sm:gap-1.5"
+        className="flex items-stretch gap-1 @sm:gap-2"
       >
         {data.map((d, i) => {
           const share = Math.min(1, Math.max(0, d.value / max));
+          // Lit ticks: any value above zero lights at least one.
+          const lit = d.value > 0 ? Math.max(1, Math.round(share * count)) : 0;
           const on = d.id === active;
+          const edge = i === 0 ? "left-0" : i === data.length - 1 ? "right-0" : "left-1/2 -translate-x-1/2";
           return (
             <button
               key={d.id}
@@ -143,45 +191,63 @@ export function CapsuleBars({
               onPointerEnter={() => activate(d.id)}
               onFocus={() => activate(d.id)}
               onClick={() => activate(d.id)}
-              className="group flex min-w-0 flex-1 cursor-default flex-col items-center gap-2 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              className="group flex min-w-0 flex-1 cursor-default flex-col items-center rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
             >
-              {/* A size container: `100cqw` is the capsule width, the smallest height that still reads as a round dot. */}
-              <span className="@container relative block w-full max-w-7" style={{ height }}>
-                {/* Value tag: sits just above the capsule top. The edge columns align to the edge so it never overflows. */}
+              {/* The tag row: reserved height, so the tag never pushes the plot. */}
+              <span className="relative mb-1.5 block h-5 w-full">
                 <span
                   aria-hidden
                   data-slot="capsule-bars-tag"
                   className={cn(
-                    "caption-4 pointer-events-none absolute z-10 mb-1.5 whitespace-nowrap rounded-inner bg-fg px-1.5 py-0.5 text-bg tabular-nums",
-                    "transition-[opacity,translate] duration-150 ease-standard motion-reduce:transition-none",
-                    i === 0 ? "left-0" : i === data.length - 1 ? "right-0" : "-translate-x-1/2 left-1/2",
-                    on ? "opacity-100 delay-75 duration-200" : "translate-y-1 opacity-0",
+                    "caption-4 pointer-events-none absolute top-0 flex h-5 items-center whitespace-nowrap rounded-inner border border-border-strong bg-surface px-1.5 font-mono text-fg tabular-nums",
+                    "transition-[opacity,translate] ease-standard motion-reduce:transition-none",
+                    edge,
+                    on ? "opacity-100 delay-75 duration-200" : "translate-y-0.5 opacity-0 duration-150",
                   )}
-                  style={{ bottom: share > 0 ? `max(${share * 100}%, 100cqw)` : 0 }}
                 >
                   {fmt.format(d.value)}
                 </span>
-                <span data-slot="capsule-bars-track" className="absolute inset-0 overflow-hidden rounded-full bg-tone-neutral-fill">
-                  {/* The fill is a full-height capsule that slides down. Only `translate` moves, so the cap stays round. */}
+              </span>
+
+              <span className="relative block w-full max-w-6" style={{ height: plotHeight }}>
+                {/* Leader: a hairline from the tag down to the top lit tick. Static height per column, only opacity moves. */}
+                <span
+                  aria-hidden
+                  data-slot="capsule-bars-leader"
+                  className={cn(
+                    "absolute top-0 left-1/2 w-px -translate-x-1/2 bg-border-strong transition-opacity ease-standard motion-reduce:transition-none",
+                    on ? "opacity-100 duration-200" : "opacity-0 duration-150",
+                  )}
+                  style={{ height: (count - lit) * step }}
+                />
+                <span data-slot="capsule-bars-track" className="absolute inset-x-0 bottom-0 overflow-hidden bg-tone-neutral-fill" style={ticks}>
+                  {/* The fill is full height and slides up from below. Only `translate` moves, so the ticks never stretch. */}
                   <span
                     data-slot="capsule-bars-fill"
-                    className="absolute inset-0 rounded-full bg-fg-subtle transition-[translate] duration-500 ease-standard motion-reduce:transition-none"
-                    style={{ translate: share > 0 ? `0 min(${(1 - share) * 100}%, calc(100% - 100cqw))` : "0 100%" }}
+                    className="absolute inset-0 bg-fg-subtle transition-[translate] duration-500 ease-standard motion-reduce:transition-none"
+                    style={{
+                      translate: `0 ${filled ? (count - lit) * step : plotHeight}px`,
+                      transitionDelay: filled ? `${Math.min(i * 24, 300)}ms` : "0ms",
+                    }}
                   >
                     <span
                       className={cn(
-                        "absolute inset-0 rounded-full bg-accent transition-opacity ease-standard motion-reduce:transition-none",
+                        "absolute inset-0 bg-accent transition-opacity ease-standard motion-reduce:transition-none",
                         on ? "opacity-100 duration-200" : "opacity-0 duration-150",
                       )}
                     />
                   </span>
                 </span>
               </span>
+
+              {/* Ruled baseline: one hairline across the plot, drawn per column so it follows the gaps. */}
+              <span aria-hidden className="mt-1.5 block h-px w-full bg-border" />
+
               <span
                 aria-hidden
                 data-slot="capsule-bars-label"
                 className={cn(
-                  "caption-5 w-full truncate text-center transition-[color] duration-200 ease-standard motion-reduce:transition-none",
+                  "caption-5 mt-2 w-full truncate text-center transition-[color] duration-200 ease-standard motion-reduce:transition-none",
                   on ? "text-fg" : "text-fg-subtle",
                 )}
               >
@@ -219,4 +285,50 @@ export function CapsuleBars({
       </table>
     </div>
   );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * useTween
+ *
+ * Counts the readout from the old value to the new one. It writes text to
+ * the element directly, so React does not re-render in the frame loop.
+ * React renders the first value only and never updates the text node.
+ * With reduced motion, the value cuts straight to the end.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+const TWEEN_MS = 300;
+
+function useTween(value: number, fmt: Intl.NumberFormat) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [initial] = useState(() => fmt.format(value));
+  const from = useRef(value);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const start = from.current;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || start === value) {
+      from.current = value;
+      el.textContent = fmt.format(value);
+      return;
+    }
+    const decimals = fmt.resolvedOptions().maximumFractionDigits ?? 0;
+    const round = (n: number) => Math.round(n * 10 ** decimals) / 10 ** decimals;
+    const t0 = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - t0) / TWEEN_MS);
+      // Ease-out cubic, close to the standard curve.
+      const k = 1 - (1 - t) ** 3;
+      const current = start + (value - start) * k;
+      from.current = current;
+      el.textContent = fmt.format(round(current));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value, fmt]);
+
+  return { ref, initial };
 }

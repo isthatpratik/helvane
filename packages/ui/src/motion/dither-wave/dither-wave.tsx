@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@helvane/core";
+import { cn, useEffectCanvas } from "@helvane/core";
 import {
   type ComponentProps,
   type CSSProperties,
@@ -10,9 +10,9 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
-  useLayoutEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -23,7 +23,9 @@ import {
  * tail and a shimmering dotted frame at the edge. Without a second state it
  * is a plain overlay that sweeps across anything.
  *
- * Canvas 2D, no WebGL, no dependencies beyond React and @helvane/core.
+ * Canvas 2D through the shared `useEffectCanvas` loop, no WebGL, no
+ * dependencies beyond React and @helvane/core. Nothing is drawn and no frame
+ * is requested between plays.
  * The drawing (`renderDitherWave`) is a pure function of time, so any frame
  * can be drawn at any moment: scrubbers, screenshots, tests.
  * ───────────────────────────────────────────────────────────────────────── */
@@ -358,8 +360,16 @@ export function renderDitherWave(ctx: CanvasRenderingContext2D, w: number, h: nu
  * Component
  * ───────────────────────────────────────────────────────────────────────── */
 
+/** Which face is showing: `first` is `children`, `next` is `reveal`. */
+export type DitherWaveFace = "first" | "next";
+/** Value of `data-state` on the root. */
+export type DitherWaveState = "idle" | "pressed" | "playing" | "revealed";
+
 export interface DitherWaveHandle {
-  /** Start a play. `at` is the origin in fractions of the element; without it the origin element or `origin` is used. */
+  /**
+   * Start a play. `at` is the origin in fractions of the element; without it the origin element or `origin` is used.
+   * With `reveal` and `reversible`, a play goes from the face that is showing to the other one.
+   */
   play(at?: { x: number; y: number }): void;
   /** Stop, clear, and show the first state again. */
   reset(): void;
@@ -369,16 +379,26 @@ export interface DitherWaveHandle {
   seek(ms: number, at?: { x: number; y: number }): void;
   /** Length of one play in ms, speed and start delay applied. */
   readonly duration: number;
+  /** The face that is showing now. */
+  readonly face: DitherWaveFace;
 }
 
 export interface DitherWaveProps
-  extends Partial<Omit<DitherWaveOptions, "origin">>,
+  extends Partial<Omit<DitherWaveOptions, "origin" | "colors">>,
     Omit<ComponentProps<"div">, "children" | "ref" | "onProgress"> {
   /** Imperative controls: play, reset, stop, seek. */
   ref?: Ref<DitherWaveHandle>;
   /**
-   * What starts the wave. `click` and `hover` start it where the pointer is; `origin` starts it when the element
+   * Colour stops, from the wave edge inwards. Hex (`#rrggbb`), any CSS colour, or a custom property such as
+   * `var(--hv-color-accent)`. Custom properties are read from the element at the start of each play, so the wave
+   * follows the theme.
+   */
+  colors?: readonly string[];
+  /**
+   * What starts the wave. `click` and `hover` start it where the pointer is; `origin` starts it when an element
    * marked `data-dw-origin` is clicked, and from that element. `inView` plays each time it scrolls into view.
+   * `mount` plays once on mount. `manual` plays only through `ref.play()`. Only `mount` and `inView` play without
+   * a user action.
    */
   trigger?: DitherWaveTrigger;
   /** Where the wave starts when no pointer or origin element starts it, in fractions (0 to 1). Default centre. */
@@ -395,24 +415,37 @@ export interface DitherWaveProps
    * big as the larger of the two.
    */
   reveal?: ReactNode;
+  /**
+   * With `reveal`: when the next face is showing, the next play goes back to the first face, from the origin
+   * element in the next face (for example a Leave button). Turn off to make every play start from the first face.
+   */
+  reversible?: boolean;
   /** Chromatic split on `data-dw` elements while the wave passes them. */
   glitch?: boolean;
   /** Corner radius of the wave layer. Defaults to `inherit`, so it follows the element. */
   radius?: CSSProperties["borderRadius"];
+  /** Device pixel ratio cap for the canvas. Lower it to trade sharpness for speed. Default 2. */
+  maxDpr?: number;
   /** Content the wave plays over (the first state when `reveal` is set). */
   children?: ReactNode;
+  /** Called when a play starts. */
   onStart?: () => void;
   /** Called every frame with the progress of the front, 0 to 1. */
   onProgress?: (progress: number) => void;
+  /** Called when a play ends and the canvas is clear. */
   onComplete?: () => void;
+  /** Called when the wave has passed and the other face is now showing. */
+  onFaceChange?: (face: DitherWaveFace) => void;
 }
 
 /** ms a revealed element takes to settle */
 const ELEMENT_RISE = 650;
 const GLITCH_MS = 380;
-/** Chromatic split on text the wave is passing. */
-const SPLIT_SHADOW = "-2px 0 rgb(255 40 90 / 0.9), 2px 0 rgb(50 140 255 / 0.9), 0 7px 0 rgb(255 255 255 / 0.16)";
+/** Chromatic split on text the wave is passing, in theme colours (accent and chart blue). */
+const SPLIT_SHADOW =
+  "-2px 0 color-mix(in oklab, var(--hv-chart-2, #59aaf8) 85%, transparent), 2px 0 color-mix(in oklab, var(--hv-color-accent, #b9f55d) 85%, transparent)";
 const HIDDEN = "circle(0px at 0 0)";
+const FOCUSABLE = "button:not([disabled]), a[href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex='-1'])";
 
 interface Item {
   el: HTMLElement;
@@ -420,8 +453,37 @@ interface Item {
   hit: number;
 }
 
+interface Run {
+  at: { x: number; y: number };
+  size: { w: number; h: number };
+  cover: string | null;
+  colors: string[];
+  btn: HTMLElement | null;
+  /** Marked elements in the face the wave leaves, and in the face it uncovers. */
+  A: Item[];
+  B: Item[];
+  from: HTMLDivElement | null;
+  to: HTMLDivElement | null;
+  target: DitherWaveFace;
+  committed: boolean;
+}
+
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Resolve colour stops to hex: custom properties are read from `host`, other CSS colours go through a canvas. */
+function resolveColors(colors: readonly string[], host: HTMLElement | null): string[] {
+  const style = host ? getComputedStyle(host) : null;
+  return colors.map((c) => {
+    let v = c.trim();
+    const m = v.match(/^var\(\s*(--[\w-]+)\s*(?:,\s*(.+))?\)$/);
+    if (m) v = style?.getPropertyValue(m[1] ?? "").trim() || (m[2] ?? "").trim() || "#000000";
+    else if (v.startsWith("--")) v = style?.getPropertyValue(v).trim() || "#000000";
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)) return v;
+    const [r = 0, g = 0, b = 0] = cssToRgbTriplet(v).split(",").map(Number);
+    return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+  });
+}
 
 export function DitherWave({
   ref,
@@ -431,11 +493,14 @@ export function DitherWave({
   loop = false,
   loopDelay = 800,
   reveal,
+  reversible = true,
   glitch = true,
   radius = "inherit",
+  maxDpr = 2,
   onStart,
   onProgress,
   onComplete,
+  onFaceChange,
   colors = DITHER_WAVE_COLORS.aurora,
   pitch = DITHER_WAVE_DEFAULTS.pitch,
   band = DITHER_WAVE_DEFAULTS.band,
@@ -461,35 +526,44 @@ export function DitherWave({
 }: DitherWaveProps) {
   const hasReveal = reveal != null;
   const hostRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const faceA = useRef<HTMLDivElement>(null);
   const faceB = useRef<HTMLDivElement>(null);
   const size = useRef({ w: 0, h: 0, dpr: 1 });
-  const raf = useRef(0);
   const loopTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** The face that is showing between plays. */
+  const showing = useRef<DitherWaveFace>("first");
+  /** The play clock: `t0` is the effect-loop time of the first frame of this play. */
+  const clock = useRef<{ active: boolean; t0: number | null; from?: { x: number; y: number } }>({ active: false, t0: null });
+  // The loop runs only while a play is on: between plays nothing is drawn and no frame is requested.
+  const [playing, setPlaying] = useState(false);
 
   // The latest options live in a ref, so a running play picks up prop changes at once without restarting.
   const opts = useMemo<DitherWaveOptions>(
     () => ({ colors, pitch, band, trail, duration, delay, fadeOut, frame, frameWidth, sparkle, shape, dot, easing, speed, origin, originSize, cover, flicker }),
     [colors, pitch, band, trail, duration, delay, fadeOut, frame, frameWidth, sparkle, shape, dot, easing, speed, origin, originSize, cover, flicker],
   );
-  const live = useRef({ opts, startDelay, glitch, hasReveal, loop, loopDelay, onStart, onProgress, onComplete });
-  live.current = { opts, startDelay, glitch, hasReveal, loop, loopDelay, onStart, onProgress, onComplete };
+  const live = useRef({ opts, startDelay, glitch, hasReveal, reversible, loop, loopDelay, onStart, onProgress, onComplete, onFaceChange });
+  live.current = { opts, startDelay, glitch, hasReveal, reversible, loop, loopDelay, onStart, onProgress, onComplete, onFaceChange };
 
-  // Per play: where the wave starts, the size of the start pill, the cover colour, and the marked elements.
-  const run = useRef<{
-    at: { x: number; y: number };
-    size: { w: number; h: number };
-    cover: string | null;
-    btn: HTMLElement | null;
-    A: Item[];
-    B: Item[];
-  }>({ at: origin, size: originSize, cover: null, btn: null, A: [], B: [] });
+  const run = useRef<Run>({
+    at: origin,
+    size: originSize,
+    cover: null,
+    colors: [...colors],
+    btn: null,
+    A: [],
+    B: [],
+    from: null,
+    to: null,
+    target: "next",
+    committed: false,
+  });
 
   const total = useCallback(() => live.current.startDelay + ditherWaveTotalTime(live.current.opts), []);
 
+  const canvasEl = useRef<HTMLCanvasElement | null>(null);
   const clearCanvas = useCallback(() => {
-    const cv = canvasRef.current;
+    const cv = canvasEl.current;
     const ctx = cv?.getContext("2d");
     if (cv && ctx) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -497,19 +571,8 @@ export function DitherWave({
     }
   }, []);
 
-  const resetFaces = useCallback(() => {
-    const a = faceA.current;
-    const b = faceB.current;
-    if (a) {
-      a.style.clipPath = "";
-      a.removeAttribute("inert");
-      a.removeAttribute("aria-hidden");
-    }
-    if (b) {
-      b.style.clipPath = HIDDEN;
-      b.setAttribute("inert", "");
-      b.setAttribute("aria-hidden", "true");
-    }
+  /** Undo what the last play wrote on the marked elements and the origin. */
+  const clearMarks = useCallback(() => {
     const { A, B, btn } = run.current;
     for (const { el } of [...A, ...B]) {
       el.style.transform = "";
@@ -519,18 +582,52 @@ export function DitherWave({
       btn.style.transform = "";
       btn.removeAttribute("data-dw-pressed");
     }
-    hostRef.current?.removeAttribute("data-state");
   }, []);
 
-  /** Measure the marked elements for this play. Call with transforms cleared. */
+  /** Show one face at rest: the other is clipped away, `inert` and hidden from assistive tech. */
+  const showFace = useCallback((face: DitherWaveFace) => {
+    const a = faceA.current;
+    const b = faceB.current;
+    const on = face === "next" && b ? b : a;
+    const off = on === a ? b : a;
+    if (on) {
+      on.style.clipPath = on === a ? "" : "none";
+      on.removeAttribute("inert");
+      on.removeAttribute("aria-hidden");
+    }
+    if (off) {
+      off.style.clipPath = HIDDEN;
+      off.setAttribute("inert", "");
+      off.setAttribute("aria-hidden", "true");
+    }
+    hostRef.current?.setAttribute("data-state", on === b ? "revealed" : "idle");
+  }, []);
+
+  const resetFaces = useCallback(() => {
+    clearMarks();
+    showing.current = "first";
+    showFace("first");
+  }, [clearMarks, showFace]);
+
+  /** Measure the marked elements for this play. Clears transforms first. */
   const measure = useCallback(
-    (from?: { x: number; y: number }) => {
+    (from?: { x: number; y: number }, originEl?: HTMLElement | null) => {
       const host = hostRef.current;
       if (!host) return;
-      resetFaces();
+      const L = live.current;
+      if (!L.reversible) showing.current = "first";
+      clearMarks();
+      showFace(showing.current);
+      const back = L.hasReveal && showing.current === "next";
+      const fromFace = back ? faceB.current : faceA.current;
+      const toFace = L.hasReveal ? (back ? faceA.current : faceB.current) : null;
       const hr = host.getBoundingClientRect();
-      const o = live.current.opts;
-      const btn = live.current.hasReveal ? host.querySelector<HTMLElement>("[data-dw-origin]") : null;
+      const o = L.opts;
+      const btn = L.hasReveal
+        ? originEl && fromFace?.contains(originEl)
+          ? originEl
+          : (fromFace?.querySelector<HTMLElement>("[data-dw-origin]") ?? null)
+        : null;
       let at = from ?? o.origin;
       let sz = o.originSize;
       if (btn) {
@@ -549,96 +646,169 @@ export function DitherWave({
             })
           : [];
       const cov = o.cover === "auto" ? getComputedStyle(host).backgroundColor : o.cover;
-      run.current = { at, size: sz, cover: cov, btn, A: items(faceA.current), B: items(faceB.current) };
+      run.current = {
+        at,
+        size: sz,
+        cover: cov,
+        colors: resolveColors(o.colors, host),
+        btn,
+        A: items(fromFace),
+        B: items(toFace),
+        from: fromFace,
+        to: toFace,
+        target: back ? "first" : "next",
+        committed: false,
+      };
     },
-    [resetFaces],
+    [clearMarks, showFace],
   );
 
-  /** Draw everything at `ms` since the play was asked for. */
-  const apply = useCallback((ms: number) => {
-    const cv = canvasRef.current;
-    const ctx = cv?.getContext("2d");
-    if (!cv || !ctx) return 0;
-    const { w, h, dpr } = size.current;
-    const L = live.current;
-    const o: DitherWaveOptions = { ...L.opts, origin: run.current.at, originSize: run.current.size, cover: run.current.cover };
-    const t = ms - L.startDelay; // time since the press
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (t < 0) ctx.clearRect(0, 0, w, h);
-    const p = t < 0 ? 0 : renderDitherWave(ctx, w, h, t, o);
-    if (!L.hasReveal) return p;
-
-    const lt = t * Math.max(0.05, o.speed);
-    const geo = makeGeometry(w, h, o);
-    const active = lt >= o.delay;
-    const done = lt > o.delay + o.duration + 60;
-    const r = active ? geo.radiusAt(lt) : -1;
-    const a = faceA.current;
-    const b = faceB.current;
-    if (!a || !b) return p;
-    const { bx, by, bw, bh } = geo;
-
-    // press: the origin element dips, then turns to a checker (via data-dw-pressed) until the wave takes it
-    const btn = run.current.btn;
-    if (btn) {
-      btn.style.transform = lt >= 0 && lt < 160 ? `scale(${1 - Math.sin((lt / 160) * Math.PI) * 0.05})` : "";
-      btn.toggleAttribute("data-dw-pressed", lt >= 60 && !done);
-    }
-    // reveal: the next state inside the front, the first state outside it
-    if (!active) {
-      b.style.clipPath = HIDDEN;
-      a.style.clipPath = "none";
-    } else if (done) {
-      b.style.clipPath = "none";
-      a.style.clipPath = HIDDEN;
-    } else if (o.shape === "horizontal") {
-      b.style.clipPath = `polygon(${bx - r}px 0,${bx + r}px 0,${bx + r}px ${h}px,${bx - r}px ${h}px)`;
-      a.style.clipPath = `path(evenodd,"M0 0H${w}V${h}H0Z M${bx - r} 0H${bx + r}V${h}H${bx - r}Z")`;
-    } else if (o.shape === "vertical") {
-      b.style.clipPath = `polygon(0 ${by - r}px,${w}px ${by - r}px,${w}px ${by + r}px,0 ${by + r}px)`;
-      a.style.clipPath = `path(evenodd,"M0 0H${w}V${h}H0Z M0 ${by - r}H${w}V${by + r}H0Z")`;
-    } else {
-      const rx = r + bw * 0.42;
-      const ry = (o.shape === "dome" ? r / 0.8 : r) + bh * 0.3;
-      b.style.clipPath = `ellipse(${rx}px ${ry}px at ${bx}px ${by}px)`;
-      a.style.clipPath = `path(evenodd,"M0 0H${w}V${h}H0Z M${bx - rx} ${by} a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z")`;
-    }
-    // only the face that's showing can be focused or read; touch the DOM only when the phase changes
-    const phase = done ? "revealed" : active ? "playing" : "pressed";
-    if (hostRef.current?.getAttribute("data-state") !== phase) {
-      b.toggleAttribute("inert", !done);
-      a.toggleAttribute("inert", done);
-      if (done) {
-        b.removeAttribute("aria-hidden");
-        a.setAttribute("aria-hidden", "true");
-      } else {
-        a.removeAttribute("aria-hidden");
-        b.setAttribute("aria-hidden", "true");
+  /** The wave has passed: the target face is now the one showing. Moves focus if it was in the old face. */
+  const commit = useCallback(() => {
+    const R = run.current;
+    if (R.committed || !R.from || !R.to) return;
+    R.committed = true;
+    const host = hostRef.current;
+    const active = typeof document !== "undefined" ? document.activeElement : null;
+    R.to.removeAttribute("inert");
+    R.to.removeAttribute("aria-hidden");
+    if (host && active instanceof HTMLElement && R.from.contains(active)) {
+      const next = R.to.querySelector<HTMLElement>("[data-dw-origin]") ?? R.to.querySelector<HTMLElement>(FOCUSABLE);
+      if (next) next.focus({ preventScroll: true });
+      else {
+        host.setAttribute("tabindex", "-1");
+        host.focus({ preventScroll: true });
       }
-      hostRef.current?.setAttribute("data-state", phase);
     }
-
-    // the old content is pulled down and split as it is pressed; the new content rises in as the front reaches it
-    const pull = smooth(lt / 180);
-    for (const { el, y } of run.current.A) {
-      const hit = active && r > geo.dist(bx, y) - 10;
-      const k = lt < 0 ? 0 : pull * (hit ? 0 : 1);
-      el.style.transform = k ? `translateY(${4 * k}px) scale(${1 - 0.02 * k})` : "";
-      el.style.textShadow = L.glitch && k > 0.2 ? SPLIT_SHADOW : "";
-    }
-    for (const { el, hit } of run.current.B) {
-      const since = active && t >= hit ? t - hit : -1;
-      const q = since < 0 ? 0 : outBack(since / ELEMENT_RISE);
-      el.style.transform = since < 0 || since > ELEMENT_RISE ? "" : `translateY(${(1 - q) * 7}px) scale(${0.965 + 0.035 * q})`;
-      el.style.textShadow = L.glitch && since >= 0 && since < GLITCH_MS ? SPLIT_SHADOW : "";
-    }
-    return p;
+    R.from.setAttribute("inert", "");
+    R.from.setAttribute("aria-hidden", "true");
+    showing.current = R.target;
+    live.current.onFaceChange?.(R.target);
   }, []);
 
+  /** Draw everything at `ms` since the play was asked for. `keep` commits the face change once the wave has passed. */
+  const apply = useCallback(
+    (ms: number, keep = true) => {
+      const cv = canvasEl.current;
+      const ctx = cv?.getContext("2d");
+      if (!cv || !ctx) return 0;
+      const { w, h, dpr } = size.current;
+      const L = live.current;
+      const R = run.current;
+      const o: DitherWaveOptions = { ...L.opts, colors: R.colors, origin: R.at, originSize: R.size, cover: R.cover };
+      const t = ms - L.startDelay; // time since the press
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (t < 0) ctx.clearRect(0, 0, w, h);
+      const p = t < 0 ? 0 : renderDitherWave(ctx, w, h, t, o);
+      if (!L.hasReveal) return p;
+
+      const lt = t * Math.max(0.05, o.speed);
+      const geo = makeGeometry(w, h, o);
+      const active = lt >= o.delay;
+      const done = lt > o.delay + o.duration + 60;
+      const r = active ? geo.radiusAt(lt) : -1;
+      const a = R.from;
+      const b = R.to;
+      if (!a || !b) return p;
+      const { bx, by, bw, bh } = geo;
+
+      // press: the origin element dips, then turns to dots (via data-dw-pressed) until the wave takes it
+      const btn = R.btn;
+      if (btn) {
+        btn.style.transform = lt >= 0 && lt < 160 ? `scale(${1 - Math.sin((lt / 160) * Math.PI) * 0.04})` : "";
+        btn.toggleAttribute("data-dw-pressed", lt >= 40 && !done);
+      }
+      // reveal: the next state inside the front, the leaving state outside it (clip-path is the reveal itself)
+      if (!active) {
+        b.style.clipPath = HIDDEN;
+        a.style.clipPath = "none";
+      } else if (done) {
+        b.style.clipPath = "none";
+        a.style.clipPath = HIDDEN;
+      } else if (o.shape === "horizontal") {
+        b.style.clipPath = `polygon(${bx - r}px 0,${bx + r}px 0,${bx + r}px ${h}px,${bx - r}px ${h}px)`;
+        a.style.clipPath = `path(evenodd,"M0 0H${w}V${h}H0Z M${bx - r} 0H${bx + r}V${h}H${bx - r}Z")`;
+      } else if (o.shape === "vertical") {
+        b.style.clipPath = `polygon(0 ${by - r}px,${w}px ${by - r}px,${w}px ${by + r}px,0 ${by + r}px)`;
+        a.style.clipPath = `path(evenodd,"M0 0H${w}V${h}H0Z M0 ${by - r}H${w}V${by + r}H0Z")`;
+      } else {
+        const rx = r + bw * 0.42;
+        const ry = (o.shape === "dome" ? r / 0.8 : r) + bh * 0.3;
+        b.style.clipPath = `ellipse(${rx}px ${ry}px at ${bx}px ${by}px)`;
+        a.style.clipPath = `path(evenodd,"M0 0H${w}V${h}H0Z M${bx - rx} ${by} a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z")`;
+      }
+      // only the face that's showing can be focused or read; touch the DOM only when the phase changes
+      const phase: DitherWaveState = done ? (R.target === "next" ? "revealed" : "idle") : active ? "playing" : "pressed";
+      if (hostRef.current?.getAttribute("data-state") !== phase) {
+        if (done && keep) commit();
+        else {
+          b.toggleAttribute("inert", !done);
+          a.toggleAttribute("inert", done);
+          b.toggleAttribute("aria-hidden", !done);
+          a.toggleAttribute("aria-hidden", done);
+        }
+        hostRef.current?.setAttribute("data-state", phase);
+      }
+
+      // the old content is pulled down and split as it is pressed; the new content rises in as the front reaches it
+      const pull = smooth(lt / 180);
+      for (const { el, y } of R.A) {
+        const hit = active && r > geo.dist(bx, y) - 10;
+        const k = lt < 0 ? 0 : pull * (hit ? 0 : 1);
+        el.style.transform = k ? `translateY(${4 * k}px) scale(${1 - 0.02 * k})` : "";
+        el.style.textShadow = L.glitch && k > 0.2 ? SPLIT_SHADOW : "";
+      }
+      for (const { el, hit } of R.B) {
+        const since = active && t >= hit ? t - hit : -1;
+        const q = since < 0 ? 0 : outBack(since / ELEMENT_RISE);
+        el.style.transform = since < 0 || since > ELEMENT_RISE ? "" : `translateY(${(1 - q) * 7}px) scale(${0.965 + 0.035 * q})`;
+        el.style.textShadow = L.glitch && since >= 0 && since < GLITCH_MS ? SPLIT_SHADOW : "";
+      }
+      return p;
+    },
+    [commit],
+  );
+
+  const playRef = useRef<(from?: { x: number; y: number }, originEl?: HTMLElement | null) => void>(() => {});
+
+  const finish = useCallback(() => {
+    const from = clock.current.from;
+    clock.current = { active: false, t0: null };
+    clearCanvas();
+    setPlaying(false);
+    live.current.onComplete?.();
+    if (live.current.loop)
+      loopTimer.current = setTimeout(() => {
+        resetFaces();
+        playRef.current(from);
+      }, live.current.loopDelay);
+  }, [clearCanvas, resetFaces]);
+
+  // The shared effect loop: sizing, pixel-ratio cap, pausing off-screen and in hidden tabs.
+  const canvasRef = useEffectCanvas({
+    paused: !playing,
+    maxDpr,
+    draw: ({ ctx, width, height, time, still }) => {
+      size.current = { w: width, h: height, dpr: ctx.getTransform().a || 1 };
+      const c = clock.current;
+      // between plays, and for the reduced-motion still frame, the canvas stays empty
+      if (still || !c.active) {
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
+      if (c.t0 == null) c.t0 = time;
+      const ms = time - c.t0;
+      const p = apply(ms);
+      live.current.onProgress?.(p);
+      if (ms >= total()) finish();
+    },
+  });
+
   const stop = useCallback(() => {
-    cancelAnimationFrame(raf.current);
+    clock.current = { active: false, t0: null };
     clearTimeout(loopTimer.current);
     clearCanvas();
+    setPlaying(false);
   }, [clearCanvas]);
 
   const reset = useCallback(() => {
@@ -647,44 +817,27 @@ export function DitherWave({
   }, [stop, resetFaces]);
 
   const play = useCallback(
-    (from?: { x: number; y: number }) => {
+    (from?: { x: number; y: number }, originEl?: HTMLElement | null) => {
+      clearTimeout(loopTimer.current);
       // reduced motion: no wave; a state change cuts straight to the next state
       if (reducedMotion()) {
         stop();
         if (live.current.hasReveal) {
-          measure(from);
+          measure(from, originEl);
           apply(total() + 1000);
           clearCanvas();
         }
         live.current.onComplete?.();
         return;
       }
-      stop();
-      measure(from);
+      measure(from, originEl);
       live.current.onStart?.();
-      let t0 = 0;
-      const tick = (now: number) => {
-        if (!t0) t0 = now;
-        const ms = now - t0;
-        // draw first: `onProgress?.(apply(ms))` would skip the draw whenever no callback is passed
-        const p = apply(ms);
-        live.current.onProgress?.(p);
-        if (ms >= total()) {
-          clearCanvas();
-          live.current.onComplete?.();
-          if (live.current.loop)
-            loopTimer.current = setTimeout(() => {
-              resetFaces();
-              play(from);
-            }, live.current.loopDelay);
-          return;
-        }
-        raf.current = requestAnimationFrame(tick);
-      };
-      raf.current = requestAnimationFrame(tick);
+      clock.current = { active: true, t0: null, from };
+      setPlaying(true);
     },
-    [apply, clearCanvas, measure, resetFaces, stop, total],
+    [apply, clearCanvas, measure, stop, total],
   );
+  playRef.current = play;
 
   useImperativeHandle(
     ref,
@@ -694,33 +847,24 @@ export function DitherWave({
       reset,
       seek(ms, from) {
         stop();
+        const cv = canvasEl.current;
+        if (cv) {
+          const w = cv.clientWidth;
+          const h = cv.clientHeight;
+          size.current = { w, h, dpr: w ? cv.width / w : 1 };
+        }
         measure(from);
-        apply(ms);
+        apply(ms, false);
       },
       get duration() {
         return total();
       },
+      get face() {
+        return showing.current;
+      },
     }),
     [apply, measure, play, reset, stop, total],
   );
-
-  // Keep the canvas sharp and the right size, on resize and when the screen density changes.
-  useLayoutEffect(() => {
-    const host = hostRef.current;
-    const cv = canvasRef.current;
-    if (!host || !cv) return;
-    const fit = () => {
-      const r = host.getBoundingClientRect();
-      const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
-      size.current = { w: r.width, h: r.height, dpr };
-      cv.width = Math.max(1, Math.round(r.width * dpr));
-      cv.height = Math.max(1, Math.round(r.height * dpr));
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(host);
-    return () => ro.disconnect();
-  }, []);
 
   // Triggers that need no pointer.
   useEffect(() => {
@@ -756,11 +900,15 @@ export function DitherWave({
     <div
       ref={hostRef}
       data-slot="dither-wave"
+      data-state="idle"
       className={cn("relative", className)}
       onClick={(e) => {
         onClick?.(e);
         if (trigger === "click") play(fromPointer(e));
-        else if (trigger === "origin" && (e.target as HTMLElement).closest("[data-dw-origin]")) play();
+        else if (trigger === "origin") {
+          const el = (e.target as HTMLElement).closest<HTMLElement>("[data-dw-origin]");
+          if (el && e.currentTarget.contains(el)) play(undefined, el);
+        }
       }}
       onMouseEnter={(e) => {
         onMouseEnter?.(e);
@@ -786,7 +934,10 @@ export function DitherWave({
         )}
       </div>
       <canvas
-        ref={canvasRef}
+        ref={(node) => {
+          canvasEl.current = node;
+          (canvasRef as { current: HTMLCanvasElement | null }).current = node;
+        }}
         aria-hidden
         data-slot="dither-wave-canvas"
         className="pointer-events-none absolute inset-0 z-[4] size-full"
